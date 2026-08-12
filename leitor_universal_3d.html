@@ -1,0 +1,190 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Magazine - Leitor Universal 3D</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { width: 100%; height: 100%; overflow: hidden; background: #0c0f17; color: #f4f4f4; font-family: 'Segoe UI', Arial, sans-serif; }
+        .app { display: flex; flex-direction: column; height: 100%; }
+        header { height: 48px; background: linear-gradient(180deg, #0d1117, #070b12); border-bottom: 1px solid rgba(0,95,184,0.4); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; flex-shrink: 0; }
+        .marca { font-size: 13px; font-weight: bold; letter-spacing: 2px; }
+        .ia-tag { font-size: 9px; color: #00ffcc; background: rgba(0,255,204,0.08); border: 1px solid rgba(0,255,204,0.3); padding: 3px 8px; border-radius: 10px; margin-left: 10px; }
+        .tools-bar { display: flex; gap: 5px; }
+        .btn-tool { background: rgba(255,255,255,0.04); color: #ccc; border: 1px solid rgba(255,255,255,0.1); padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 11px; transition: all 0.2s; }
+        .btn-tool:hover { background: rgba(0,95,184,0.3); border-color: #00ffcc; color: #00ffcc; }
+        .flipbook-container { flex: 1; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, #1a1f2e, #05070b); overflow: hidden; position: relative; }
+        .flipbook-container::after { content: ''; position: absolute; bottom: 10%; left: 20%; right: 20%; height: 30px; background: radial-gradient(ellipse, rgba(0,0,0,0.4), transparent 70%); z-index: 0; }
+        #flipbook { z-index: 1; } .stf__parent canvas { position: absolute; top: 0; left: 0; z-index: 50; pointer-events: none; }
+        .page-wrapper { width: 100%; height: 100%; background: linear-gradient(135deg, #fefef8, #f8f4ec); }
+        .page-wrapper img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .page-wrapper iframe { width: 100%; height: 100%; border: none; display: block; }
+        .bottom-bar { height: 48px; background: #070b12; border-top: 1px solid rgba(0,95,184,0.3); display: flex; align-items: center; justify-content: center; gap: 12px; flex-shrink: 0; }
+        .btn-nav { background: #005fb8; color: white; border: none; padding: 7px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px; }
+        .btn-nav:hover { background: #106ebe; }
+        .btn-nav:disabled { background: #374151; cursor: not-allowed; }
+        #pag-info { font-size: 12px; color: #9ca3af; min-width: 80px; text-align: center; }
+        .page-input { width: 50px; background: #1f2937; border: 1px solid rgba(255,255,255,0.15); color: #f4f4f4; text-align: center; padding: 6px; border-radius: 4px; font-size: 12px; }
+        .grade-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5,7,11,0.97); z-index: 9999; overflow-y: auto; padding: 20px; display: none; }
+        .grade-overlay.show { display: block; }
+        .grade-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-top: 15px; }
+        .grade-item { cursor: pointer; border-radius: 6px; overflow: hidden; border: 2px solid transparent; transition: all 0.2s; position: relative; background: #1a1f2e; }
+        .grade-item:hover { border-color: #00ffcc; transform: scale(1.03); }
+        .grade-item img { width: 100%; display: block; }
+        .grade-label { position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.7); color: #00ffcc; text-align: center; padding: 3px; font-size: 10px; font-weight: bold; }
+    
+        #flipbook { filter: drop-shadow(0 15px 25px rgba(0,0,0,0.5)); }
+        .stf__parent { box-shadow: 0 10px 40px rgba(0,0,0,0.6), 0 3px 10px rgba(0,0,0,0.4); border-radius: 4px; }
+    
+        
+        
+        
+        
+    </style>
+</head>
+<body>
+<div class="app">
+    <header>
+        <div style="display:flex;align-items:center;">
+            <span class="marca">HR Magazine</span>
+            <span class="ia-tag">Quick - IA do Bem</span>
+        </div>
+        <div class="tools-bar">
+            <button class="btn-tool" onclick="alternarTelaCheia()">&#9974; Tela Cheia</button>
+            <button class="btn-tool" onclick="alternarGrade()">&#11035; Grade</button>
+            <button class="btn-tool" onclick="baixarPDF()">&#128229; PDF</button>
+            <button class="btn-tool" onclick="compartilhar()">&#128228; Compartilhar</button>
+        </div>
+    </header>
+    <div class="flipbook-container">
+        <div id="flipbook"></div>
+    </div>
+    <div class="bottom-bar">
+        <button class="btn-nav" onclick="flipBook.flip(0)">&#9198;</button>
+        <button class="btn-nav" id="btn-ant" onclick="flipBook.flipPrev()">&#9664; Anterior</button>
+        <input type="number" class="page-input" id="input-pag" min="1" value="1" onchange="flipBook.flip(parseInt(this.value)-1)">
+        <span id="pag-info">1 / 60</span>
+        <button class="btn-nav" id="btn-prox" onclick="flipBook.flipNext()">Proxima &#9654;</button>
+        <button class="btn-nav" onclick="flipBook.flip(totalPag-1)">&#9197;</button>
+    </div>
+    <div class="grade-overlay" id="grade-overlay">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="color:#00ffcc;">Todas as Paginas</h3>
+            <button class="btn-nav" onclick="fecharGrade()">X Fechar</button>
+        </div>
+        <div class="grade-grid" id="grade-grid"></div>
+    </div>
+</div>
+    <script src="page-flip.browser.js"></script>
+    <script>
+        var totalPag = 60;
+        var flipBook;
+        var manifesto = {};
+        var somAudio = new Audio('virada.mp3');
+        somAudio.volume = 0.5;
+
+        function caminho(num) {
+            if(manifesto[num]) return manifesto[num].src;
+            return 'jpg/P' + String(num).padStart(4, '0') + '.jpg';
+        }
+        function tipo(num) { return manifesto[num] ? manifesto[num].tipo : 'jpg'; }
+
+        function somVirar() {
+            somAudio.currentTime = 0;
+            somAudio.play().catch(function(){});
+        }
+
+        function init() {
+            fetch('manifesto.json').then(function(r){ return r.json(); }).then(function(d){
+                if(d.totalPaginas) totalPag = d.totalPaginas;
+                if(d.paginas) d.paginas.forEach(function(p){ manifesto[p.num] = p; });
+                criarFlipbook();
+            }).catch(function(){
+                criarFlipbook();
+            });
+        }
+
+        function criarFlipbook() {
+            var container = document.getElementById('flipbook');
+            var containerPai = document.querySelector('.flipbook-container');
+            var alturaDisp = containerPai.clientHeight - 20;
+            var larguraPag = Math.round(alturaDisp * 0.707);
+            var larguraLivro = larguraPag * 2;
+            if(larguraLivro > containerPai.clientWidth - 40) {
+                larguraLivro = containerPai.clientWidth - 40;
+                larguraPag = Math.round(larguraLivro / 2);
+                alturaDisp = Math.round(larguraPag / 0.707);
+            }
+
+            flipBook = new St.PageFlip(container, {
+                width: larguraPag,
+                height: alturaDisp,
+                size: 'fixed',
+                minWidth: 300,
+                maxWidth: 900,
+                minHeight: 400,
+                maxHeight: 1200,
+                showCover: true,
+                maxShadowOpacity: 1.0,
+                mobileScrollSupport: true,
+                drawShadow: true, autoSize: false, usePortrait: false,
+                flippingTime: 800,
+                useMouseEvents: true,
+                swipeDistance: 40,
+                showPageCorners: true,
+                disableFlipByClick: false
+            });
+
+            var pages = [];
+            for(var i = 1; i <= totalPag; i++) {
+                var div = document.createElement('div');
+                div.className = 'page-wrapper';
+                var t = ([13,37,39].indexOf(i) >= 0) ? 'html' : 'img';
+                if(t === 'html') {
+                    div.innerHTML = '<iframe src="' + (([13,37,39].indexOf(i) >= 0) ? 'html/P' + String(i).padStart(4,'0') + '.html' : 'jpg/P' + String(i).padStart(4,'0') + '.jpg') + '"></iframe>';
+                } else {
+                    div.innerHTML = '<img src="' + (([13,37,39].indexOf(i) >= 0) ? 'html/P' + String(i).padStart(4,'0') + '.html' : 'jpg/P' + String(i).padStart(4,'0') + '.jpg') + '" alt="Pagina ' + i + '">';
+                }
+                pages.push(div);
+            }
+            flipBook.loadFromHTML(pages);
+
+            flipBook.on('flip', function(e) {
+                somVirar();
+                var pag = e.data + 1;
+                document.getElementById('pag-info').innerText = pag + ' / ' + totalPag;
+                document.getElementById('input-pag').value = pag;
+            });
+
+            document.getElementById('pag-info').innerText = '1 / ' + totalPag;
+
+            document.addEventListener('keydown', function(e){
+                if(e.target.tagName === 'INPUT') return;
+                if(e.key === 'ArrowRight') flipBook.flipNext();
+                if(e.key === 'ArrowLeft') flipBook.flipPrev();
+                if(e.key === 'Home') flipBook.flip(0);
+                if(e.key === 'End') flipBook.flip(totalPag - 1);
+            });
+        }
+
+        function alternarTelaCheia() { if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+        function alternarGrade() { var g = document.getElementById('grade-overlay'); if(!g.classList.contains('show')){g.classList.add('show'); carregarGrade();} else fecharGrade(); }
+        function fecharGrade() { document.getElementById('grade-overlay').classList.remove('show'); }
+        function carregarGrade() {
+            var c = document.getElementById('grade-grid'); c.innerHTML = '';
+            for(var i = 1; i <= totalPag; i++) {
+                var d = document.createElement('div'); d.className = 'grade-item';
+                d.onclick = (function(n){ return function(){ flipBook.flip(n-1); fecharGrade(); }; })(i);
+                d.innerHTML = '<img src="' + (([13,37,39].indexOf(i) >= 0) ? 'html/P' + String(i).padStart(4,'0') + '.html' : 'jpg/P' + String(i).padStart(4,'0') + '.jpg') + '" loading="lazy"><div class="grade-label">' + i + '</div>';
+                c.appendChild(d);
+            }
+        }
+        function baixarPDF() { var a = document.createElement('a'); a.href = 'pdf/hr-magazine.pdf'; a.download = 'HR-Magazine.pdf'; a.click(); }
+        function compartilhar() { if(navigator.share) navigator.share({title:'HR Magazine', url:location.href}); else { navigator.clipboard.writeText(location.href); alert('Link copiado!'); } }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
+

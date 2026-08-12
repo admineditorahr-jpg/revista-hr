@@ -1,0 +1,1165 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR Magazine ED.47 - Media + Deploy Manager</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:      #0a0a0a;
+      --bg2:     #0f0f0f;
+      --bg3:     #141414;
+      --bg4:     #1a1a1a;
+      --border:  rgba(0,255,204,.12);
+      --cyan:    #00ffcc;
+      --cyan2:   #00cc99;
+      --text:    #e0e0e0;
+      --muted:   rgba(255,255,255,.4);
+      --danger:  #ff4d4d;
+      --warn:    #ffaa00;
+      --info:    #00aaff;
+    }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, sans-serif;
+      display: flex; flex-direction: column;
+    }
+    /* ── TOP BAR ──────────────────────────────────────────────── */
+    .topbar {
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: .55rem 1.2rem;
+      display: flex; align-items: center; gap: .9rem;
+      flex-shrink: 0;
+    }
+    .topbar-logo {
+      font-size: 1rem; font-weight: 800;
+      color: var(--cyan); letter-spacing: 1px;
+      text-shadow: 0 0 10px rgba(0,255,204,.4);
+    }
+    .sep { width:1px; height:22px; background:rgba(255,255,255,.1); }
+    .topbar-tabs { display:flex; gap:.25rem; }
+    .ttab {
+      padding:.35rem .85rem; border-radius:6px; font-size:.8rem;
+      cursor:pointer; transition:all .2s; font-weight:600;
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.08);
+      color:#999;
+    }
+    .ttab:hover { background:rgba(0,255,204,.1); color:var(--cyan); border-color:var(--border); }
+    .ttab.active {
+      background:rgba(0,255,204,.15);
+      color:var(--cyan); border-color:var(--cyan);
+    }
+    .topbar-right { margin-left:auto; display:flex; gap:.5rem; }
+    .tb-btn {
+      padding:.3rem .7rem; border-radius:6px; font-size:.75rem;
+      cursor:pointer; transition:all .2s;
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.08); color:#999;
+    }
+    .tb-btn:hover { background:rgba(0,255,204,.1); color:var(--cyan); border-color:var(--cyan); }
+    /* ── MAIN PANELS ─────────────────────────────────────────── */
+    .main { flex:1; overflow:hidden; display:flex; flex-direction:column; }
+    .section { display:none; flex:1; overflow:hidden; flex-direction:column; }
+    .section.active { display:flex; }
+    /* ── PANELS LAYOUT ───────────────────────────────────────── */
+    .panel-layout {
+      display:flex; flex:1; overflow:hidden; gap:0;
+    }
+    .panel {
+      flex:1; overflow-y:auto; overflow-x:hidden;
+      padding:1rem; background:var(--bg);
+      border-right:1px solid var(--border);
+    }
+    .panel:last-child { border-right:none; }
+    .panel::-webkit-scrollbar { width:4px; }
+    .panel::-webkit-scrollbar-thumb { background:rgba(0,255,204,.2); border-radius:2px; }
+    /* ── CARD ─────────────────────────────────────────────────── */
+    .card {
+      background:var(--bg2);
+      border:1px solid var(--border);
+      border-radius:8px; padding:1rem;
+      margin-bottom:1rem;
+    }
+    .card-title {
+      font-size:.85rem; font-weight:700;
+      color:var(--cyan); margin-bottom:.75rem;
+      display:flex; align-items:center; gap:.4rem;
+      letter-spacing:.5px;
+    }
+    /* ── INPUTS ───────────────────────────────────────────────── */
+    .inp {
+      background:var(--bg3); border:1px solid rgba(255,255,255,.1);
+      color:var(--text); padding:.45rem .65rem;
+      border-radius:6px; font-size:.82rem;
+      width:100%; outline:none; transition:border .2s;
+    }
+    .inp:focus { border-color:var(--cyan); }
+    select.inp { cursor:pointer; }
+    .inp-row { display:flex; gap:.5rem; margin-bottom:.5rem; align-items:center; }
+    .inp-label { font-size:.75rem; color:var(--muted); white-space:nowrap; min-width:70px; }
+    /* ── BUTTONS ──────────────────────────────────────────────── */
+    .btn {
+      padding:.4rem .9rem; border-radius:6px; font-size:.8rem;
+      font-weight:600; cursor:pointer; transition:all .2s;
+      border:none; display:inline-flex; align-items:center; gap:.35rem;
+    }
+    .btn-c {
+      background:linear-gradient(135deg,var(--cyan),var(--cyan2));
+      color:#0a0a0a; box-shadow:0 2px 12px rgba(0,255,204,.3);
+    }
+    .btn-c:hover { transform:translateY(-1px); box-shadow:0 4px 20px rgba(0,255,204,.5); }
+    .btn-g { background:rgba(255,255,255,.07); color:#ccc; border:1px solid rgba(255,255,255,.1); }
+    .btn-g:hover { background:rgba(0,255,204,.1); color:var(--cyan); border-color:var(--cyan); }
+    .btn-r { background:rgba(255,77,77,.15); color:var(--danger); border:1px solid rgba(255,77,77,.25); }
+    .btn-r:hover { background:rgba(255,77,77,.25); }
+    .btn-group { display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:.75rem; }
+    /* ── VIDEO TABLE ──────────────────────────────────────────── */
+    .vtable { width:100%; border-collapse:collapse; font-size:.78rem; }
+    .vtable th {
+      background:var(--bg3); color:var(--cyan);
+      padding:.4rem .6rem; text-align:left;
+      border-bottom:1px solid var(--border);
+      font-weight:700; letter-spacing:.5px;
+    }
+    .vtable td {
+      padding:.4rem .6rem;
+      border-bottom:1px solid rgba(255,255,255,.04);
+      color:#ccc;
+    }
+    .vtable tr:hover td { background:rgba(0,255,204,.04); }
+    .vtable .src-badge {
+      font-size:.65rem; padding:.1rem .4rem; border-radius:10px;
+      font-weight:700;
+    }
+    .src-yt { background:rgba(255,0,0,.2); color:#ff6b6b; }
+    .src-vm { background:rgba(0,170,255,.2); color:#44bbff; }
+    .src-ig { background:rgba(200,0,200,.2); color:#ee88ff; }
+    .src-fb { background:rgba(59,89,152,.4); color:#88aaff; }
+    .src-mp4 { background:rgba(0,255,204,.15); color:var(--cyan); }
+    /* ── DROP ZONE ─────────────────────────────────────────────── */
+    .dropzone {
+      border:2px dashed rgba(0,255,204,.25);
+      border-radius:8px; padding:1.5rem;
+      text-align:center; cursor:pointer;
+      transition:all .2s; margin-bottom:.75rem;
+      background:rgba(0,255,204,.02);
+    }
+    .dropzone:hover, .dropzone.dragging {
+      border-color:var(--cyan);
+      background:rgba(0,255,204,.07);
+    }
+    .dropzone p { font-size:.8rem; color:var(--muted); margin-top:.4rem; }
+    /* ── MIXER ─────────────────────────────────────────────────── */
+    .mixer-row {
+      display:flex; align-items:center;
+      gap:.75rem; margin-bottom:.6rem;
+    }
+    .mixer-label { font-size:.78rem; min-width:65px; color:#bbb; }
+    .slider {
+      flex:1; height:4px;
+      -webkit-appearance:none;
+      background:rgba(255,255,255,.12);
+      border-radius:2px; cursor:pointer; outline:none;
+    }
+    .slider::-webkit-slider-thumb {
+      -webkit-appearance:none;
+      width:14px; height:14px; border-radius:50%;
+      background:var(--cyan);
+      box-shadow:0 0 8px rgba(0,255,204,.5);
+    }
+    .slider-val { font-size:.75rem; color:var(--cyan); min-width:30px; text-align:right; }
+    /* ── TERMINAL ────────────────────────────────────────────────── */
+    .terminal {
+      background:#050505; border:1px solid rgba(0,255,204,.15);
+      border-radius:6px; padding:.75rem;
+      font-family:"Courier New",monospace; font-size:.75rem;
+      color:#00ffcc; min-height:120px; max-height:160px;
+      overflow-y:auto; margin-bottom:.75rem;
+    }
+    .terminal-line { line-height:1.6; }
+    .terminal-line.muted { color:rgba(0,255,204,.5); }
+    .terminal-line.error { color:#ff4d4d; }
+    .terminal-line.success { color:#88ff88; }
+    .terminal-input-row { display:flex; gap:.4rem; }
+    .terminal-inp {
+      flex:1; background:#050505;
+      border:1px solid rgba(0,255,204,.2);
+      color:var(--cyan); padding:.3rem .6rem;
+      border-radius:4px; font-family:"Courier New",monospace;
+      font-size:.75rem; outline:none;
+    }
+    .terminal-inp:focus { border-color:var(--cyan); }
+    /* ── SEAL GRID ────────────────────────────────────────────────── */
+    .seal-grid {
+      display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
+      gap:.75rem; margin-bottom:1rem;
+    }
+    .seal-card {
+      background:var(--bg3); border:1px solid var(--border);
+      border-radius:8px; padding:.75rem; text-align:center;
+      cursor:pointer; transition:all .2s;
+    }
+    .seal-card:hover, .seal-card.active {
+      background:rgba(0,255,204,.1);
+      border-color:var(--cyan);
+      transform:translateY(-2px);
+    }
+    .seal-icon { font-size:1.8rem; margin-bottom:.3rem; }
+    .seal-label { font-size:.72rem; color:#aaa; font-weight:600; }
+    .seal-card.active .seal-label { color:var(--cyan); }
+    /* ── PROGRESS ──────────────────────────────────────────────── */
+    .progress-wrap { background:rgba(255,255,255,.06); border-radius:3px; height:6px; overflow:hidden; }
+    .progress-fill {
+      height:100%; border-radius:3px;
+      background:linear-gradient(90deg,var(--cyan),#00aaff);
+      transition:width .3s ease;
+    }
+    /* ── STATUS BAR ─────────────────────────────────────────────── */
+    .statusbar {
+      background:var(--bg2); border-top:1px solid rgba(0,255,204,.08);
+      padding:.28rem 1rem;
+      display:flex; align-items:center; gap:1.2rem;
+      font-size:.68rem; color:rgba(255,255,255,.3);
+      flex-shrink:0;
+    }
+    .status-ok { color:var(--cyan); }
+    .live-dot {
+      width:5px; height:5px; border-radius:50%;
+      background:var(--cyan); display:inline-block;
+      animation:blink 1.2s infinite; margin-right:3px;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+    /* ── MODAL ──────────────────────────────────────────────────── */
+    .modal-overlay {
+      display:none; position:fixed; inset:0;
+      background:rgba(0,0,0,.75); z-index:1000;
+      align-items:center; justify-content:center;
+    }
+    .modal-overlay.open { display:flex; }
+    .modal {
+      background:var(--bg2); border:1px solid var(--border);
+      border-radius:10px; padding:1.5rem;
+      width:420px; max-width:95vw;
+      box-shadow:0 20px 60px rgba(0,0,0,.6);
+    }
+    .modal-title {
+      font-size:1rem; font-weight:700; color:var(--cyan);
+      margin-bottom:1rem;
+    }
+    .modal-footer { display:flex; gap:.5rem; justify-content:flex-end; margin-top:1rem; }
+    @media(max-width:768px){
+      .panel-layout { flex-direction:column; }
+      .panel { border-right:none; border-bottom:1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-logo">&#x1F6E0;&#xFE0F; HR Magazine ED.47 &mdash; Media Manager</div>
+    <div class="sep"></div>
+    <div class="topbar-tabs">
+      <div class="ttab active" id="ttab-video" onclick="showSection('video')">&#x1F3AC; Video</div>
+      <div class="ttab" id="ttab-audio" onclick="showSection('audio')">&#x1F3B5; Audio Studio</div>
+      <div class="ttab" id="ttab-seal"  onclick="showSection('seal')">&#x1F3C5; Gerador de Selos</div>
+    </div>
+    <div class="topbar-right">
+      <div class="tb-btn" onclick="window.open('index_editor.html','_self')">&#x2190; Voltar</div>
+      <div class="tb-btn" id="clockDisp">00:00:00</div>
+    </div>
+  </div>
+ 
+  <!-- MAIN -->
+  <div class="main">
+ 
+    <!-- ════ VIDEO SECTION ════ -->
+    <div class="section active" id="sec-video">
+      <div class="panel-layout">
+ 
+        <!-- Left: Add & list -->
+        <div class="panel" style="max-width:340px;min-width:260px;">
+          <div class="card">
+            <div class="card-title">&#x2795; Adicionar Video</div>
+            <div class="inp-row">
+              <span class="inp-label">Fonte</span>
+              <select class="inp" id="vSrc" onchange="updateSrcPlaceholder()">
+                <option value="youtube">YouTube</option>
+                <option value="vimeo">Vimeo</option>
+                <option value="instagram">Instagram</option>
+                <option value="facebook">Facebook</option>
+                <option value="mp4">MP4 Local</option>
+              </select>
+            </div>
+            <div class="inp-row">
+              <span class="inp-label">URL/Path</span>
+              <input class="inp" id="vUrl" placeholder="https://youtube.com/watch?v=..." />
+            </div>
+            <div class="inp-row">
+              <span class="inp-label">Titulo</span>
+              <input class="inp" id="vTitle" placeholder="Nome do video" />
+            </div>
+            <div class="inp-row">
+              <span class="inp-label">Largura</span>
+              <input class="inp" id="vW" placeholder="1920" style="width:80px;flex:none;" />
+              <span class="inp-label" style="min-width:30px;">Alt.</span>
+              <input class="inp" id="vH" placeholder="1080" style="width:80px;flex:none;" />
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-c" onclick="addVideo()">&#x2795; Adicionar</button>
+              <button class="btn btn-g" onclick="importVideos()">&#x1F4E5; Importar</button>
+              <button class="btn btn-g" onclick="exportVideos()">&#x1F4E4; Exportar</button>
+            </div>
+          </div>
+ 
+          <!-- Drop Zone for MP4 -->
+          <div class="card">
+            <div class="card-title">&#x1F4E6; Comprimir (FFmpeg)</div>
+            <div class="dropzone" id="videoDropzone"
+                 ondrop="handleVideoDrop(event)"
+                 ondragover="handleDragOver(event)"
+                 ondragleave="handleDragLeave(event)"
+                 onclick="document.getElementById('videoFileInput').click()">
+              <div style="font-size:2rem;">&#x1F3AC;</div>
+              <p>Arraste um arquivo MP4 aqui<br>ou clique para selecionar</p>
+            </div>
+            <input type="file" id="videoFileInput" accept="video/*" style="display:none" onchange="handleVideoFile(event)">
+            <div class="inp-row">
+              <span class="inp-label">Qualidade</span>
+              <select class="inp" id="vQuality">
+                <option value="28">Alta (CRF 18)</option>
+                <option value="23" selected>Media (CRF 23)</option>
+                <option value="32">Baixa (CRF 32)</option>
+              </select>
+            </div>
+            <button class="btn btn-c" onclick="compressVideo()" style="width:100%">
+              &#x26A1; Comprimir com FFmpeg
+            </button>
+            <div style="margin-top:.5rem;" id="compressProgress" class="progress-wrap" style="display:none">
+              <div class="progress-fill" id="compressFill" style="width:0%"></div>
+            </div>
+            <div id="compressStatus" style="font-size:.72rem;color:var(--muted);margin-top:.35rem;"></div>
+          </div>
+        </div>
+ 
+        <!-- Right: video list + preview -->
+        <div class="panel">
+          <div class="card">
+            <div class="card-title">
+              &#x1F4CB; Biblioteca de Videos
+              <span style="margin-left:auto;font-size:.7rem;color:var(--muted);" id="videoCount">0 videos</span>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="vtable">
+                <thead>
+                  <tr>
+                    <th>Fonte</th>
+                    <th>Titulo</th>
+                    <th>Dimensoes</th>
+                    <th>Acoes</th>
+                  </tr>
+                </thead>
+                <tbody id="videoTableBody">
+                  <tr>
+                    <td colspan="4" style="text-align:center;color:var(--muted);padding:1.5rem;">
+                      Nenhum video adicionado
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+ 
+          <!-- Preview -->
+          <div class="card">
+            <div class="card-title">&#x1F441;&#xFE0F; Preview</div>
+            <div id="videoPreview" style="background:#050505;border-radius:6px;min-height:200px;
+                 display:flex;align-items:center;justify-content:center;color:var(--muted);
+                 font-size:.85rem;">
+              Selecione um video para pre-visualizar
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ════ AUDIO SECTION ════ -->
+    <div class="section" id="sec-audio">
+      <div class="panel-layout">
+ 
+        <!-- Left: controls -->
+        <div class="panel" style="max-width:300px;min-width:240px;">
+          <div class="card">
+            <div class="card-title">&#x1F3B9; Controles</div>
+            <div class="btn-group">
+              <button class="btn btn-g" onclick="audioCmd('open')">&#x1F4C2; Abrir</button>
+              <button class="btn btn-c" onclick="audioCmd('record')">&#x23FA; Gravar</button>
+              <button class="btn btn-r" onclick="audioCmd('stop')">&#x23F9; Parar</button>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-g" onclick="audioCmd('cut')">&#x2702;&#xFE0F; Cortar</button>
+              <button class="btn btn-g" onclick="audioCmd('join')">&#x1F517; Unir</button>
+              <button class="btn btn-g" onclick="audioCmd('denoise')">&#x1F50A; Redu. Ruido</button>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-g" onclick="audioCmd('tts')">&#x1F5E3;&#xFE0F; TTS</button>
+              <button class="btn btn-g" onclick="audioCmd('convert')">&#x1F501; Converter</button>
+              <button class="btn btn-c" onclick="audioCmd('export')">&#x1F4E4; Exportar</button>
+            </div>
+          </div>
+ 
+          <!-- TTS -->
+          <div class="card">
+            <div class="card-title">&#x1F5E3;&#xFE0F; Text-to-Speech</div>
+            <textarea class="inp" id="ttsText" rows="3" placeholder="Digite o texto para sintetizar..." style="resize:vertical;line-height:1.5;"></textarea>
+            <div class="inp-row" style="margin-top:.4rem;">
+              <span class="inp-label">Idioma</span>
+              <select class="inp" id="ttsLang">
+                <option value="pt-BR">Portugues (BR)</option>
+                <option value="en-US">English (US)</option>
+                <option value="es-ES">Espanol</option>
+              </select>
+            </div>
+            <div class="inp-row">
+              <span class="inp-label">Velocidade</span>
+              <input type="range" class="slider" id="ttsRate" min="0.5" max="2" step="0.1" value="1"
+                     oninput="document.getElementById('ttsRateVal').textContent=this.value">
+              <span class="slider-val" id="ttsRateVal">1</span>
+            </div>
+            <button class="btn btn-c" onclick="doTTS()" style="width:100%">
+              &#x25B6; Sintetizar Voz
+            </button>
+          </div>
+        </div>
+ 
+        <!-- Middle: Mixer + upload -->
+        <div class="panel">
+          <div class="card">
+            <div class="card-title">&#x1F39A;&#xFE0F; Mixer</div>
+ 
+            <div class="mixer-row">
+              <span class="mixer-label">&#x1F3B5; Musica</span>
+              <input type="range" class="slider" id="mixMusic" min="0" max="100" value="70"
+                     oninput="updateMixer('mixMusic','mixMusicVal')">
+              <span class="slider-val" id="mixMusicVal">70</span>
+            </div>
+            <div class="mixer-row">
+              <span class="mixer-label">&#x1F3A4; Voz</span>
+              <input type="range" class="slider" id="mixVoice" min="0" max="100" value="90"
+                     oninput="updateMixer('mixVoice','mixVoiceVal')">
+              <span class="slider-val" id="mixVoiceVal">90</span>
+            </div>
+            <div class="mixer-row">
+              <span class="mixer-label">&#x2728; Efeitos</span>
+              <input type="range" class="slider" id="mixFX" min="0" max="100" value="50"
+                     oninput="updateMixer('mixFX','mixFXVal')">
+              <span class="slider-val" id="mixFXVal">50</span>
+            </div>
+            <div class="mixer-row" style="border-top:1px solid var(--border);padding-top:.5rem;margin-top:.25rem;">
+              <span class="mixer-label">&#x1F4FB; Master</span>
+              <input type="range" class="slider" id="mixMaster" min="0" max="100" value="85"
+                     oninput="updateMixer('mixMaster','mixMasterVal')">
+              <span class="slider-val" id="mixMasterVal">85</span>
+            </div>
+          </div>
+ 
+          <!-- Audio drop zone -->
+          <div class="card">
+            <div class="card-title">&#x1F4E5; Importar Audio</div>
+            <div class="dropzone" id="audioDropzone"
+                 ondrop="handleAudioDrop(event)"
+                 ondragover="handleDragOver(event)"
+                 ondragleave="handleDragLeave(event)"
+                 onclick="document.getElementById('audioFileInput').click()">
+              <div style="font-size:2rem;">&#x1F3B5;</div>
+              <p>Arraste um arquivo de audio aqui<br>ou clique para selecionar</p>
+            </div>
+            <input type="file" id="audioFileInput" accept="audio/*" style="display:none" onchange="handleAudioFile(event)">
+            <div id="audioPlayer" style="display:none;margin-top:.5rem;">
+              <audio id="audioEl" controls style="width:100%;filter:invert(.85) hue-rotate(130deg);"></audio>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- Right: Terminal -->
+        <div class="panel" style="max-width:320px;min-width:240px;">
+          <div class="card">
+            <div class="card-title">&#x1F5A5;&#xFE0F; Terminal de Audio</div>
+            <div class="terminal" id="audioTerminal">
+              <div class="terminal-line muted">HR Magazine Audio Studio v1.0</div>
+              <div class="terminal-line muted">Pronto para comandos.</div>
+            </div>
+            <div class="terminal-input-row">
+              <input class="terminal-inp" id="termInput" placeholder="$ ffmpeg -i input.mp3 ..."
+                     onkeydown="if(event.key==='Enter')runTermCmd()">
+              <button class="btn btn-c" onclick="runTermCmd()">&#x25B6;</button>
+            </div>
+          </div>
+ 
+          <!-- Convert panel -->
+          <div class="card">
+            <div class="card-title">&#x1F501; Converter Formato</div>
+            <div class="inp-row">
+              <span class="inp-label">De</span>
+              <select class="inp" id="convFrom">
+                <option>MP3</option><option>WAV</option>
+                <option>FLAC</option><option>AAC</option>
+                <option>OGG</option><option>M4A</option>
+              </select>
+            </div>
+            <div class="inp-row">
+              <span class="inp-label">Para</span>
+              <select class="inp" id="convTo">
+                <option>WAV</option><option>MP3</option>
+                <option>FLAC</option><option>AAC</option>
+                <option>OGG</option><option>M4A</option>
+              </select>
+            </div>
+            <div class="inp-row">
+              <span class="inp-label">Bitrate</span>
+              <select class="inp" id="convBitrate">
+                <option>128k</option><option>192k</option>
+                <option>256k</option><option>320k</option>
+              </select>
+            </div>
+            <button class="btn btn-c" onclick="audioCmd('convert')" style="width:100%">
+              &#x1F501; Iniciar Conversao
+            </button>
+          </div>
+        </div>
+ 
+      </div>
+    </div>
+ 
+    <!-- ════ SEAL SECTION ════ -->
+    <div class="section" id="sec-seal">
+      <div class="panel-layout">
+ 
+        <!-- Left: month picker + settings -->
+        <div class="panel" style="max-width:300px;min-width:240px;">
+          <div class="card">
+            <div class="card-title">&#x1F4C5; Selecionar Edicao</div>
+            <div class="seal-grid" id="monthGrid"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">&#x2699;&#xFE0F; Configuracoes do Selo</div>
+            <div class="inp-row">
+              <span class="inp-label">Edicao</span>
+              <input class="inp" id="sealEdition" value="47" />
+            </div>
+            <div class="inp-row">
+              <span class="inp-label">Ano</span>
+              <input class="inp" id="sealYear" value="2024" />
+            </div>
+            <div class="inp-row">
+              <span class="inp-label">Cor Fundo</span>
+              <input type="color" id="sealBg" value="#00ffcc" class="inp" style="height:34px;padding:.1rem;cursor:pointer;">
+            </div>
+            <div class="inp-row">
+              <span class="inp-label">Cor Texto</span>
+              <input type="color" id="sealFg" value="#0a0a0a" class="inp" style="height:34px;padding:.1rem;cursor:pointer;">
+            </div>
+            <div class="inp-row">
+              <span class="inp-label">Formato</span>
+              <select class="inp" id="sealFormat">
+                <option>PNG</option><option>SVG</option><option>WebP</option>
+              </select>
+            </div>
+            <div class="inp-row">
+              <span class="inp-label">Tamanho</span>
+              <select class="inp" id="sealSize">
+                <option>300x300</option>
+                <option>500x500</option>
+                <option>800x800</option>
+              </select>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- Right: preview + generate -->
+        <div class="panel">
+          <div class="card">
+            <div class="card-title">&#x1F441;&#xFE0F; Preview do Selo</div>
+            <div style="display:flex;justify-content:center;padding:1rem 0;">
+              <canvas id="sealCanvas" width="300" height="300"
+                style="border-radius:50%;border:2px solid var(--border);max-width:300px;"></canvas>
+            </div>
+            <div class="btn-group" style="justify-content:center;">
+              <button class="btn btn-c" onclick="generateSeal()">&#x2728; Gerar Selo</button>
+              <button class="btn btn-g" onclick="downloadSeal()">&#x1F4E5; Baixar</button>
+              <button class="btn btn-g" onclick="copySealToClipboard()">&#x1F4CB; Copiar</button>
+            </div>
+          </div>
+ 
+          <div class="card">
+            <div class="card-title">&#x1F4DA; Historico de Selos</div>
+            <div id="sealHistory" style="display:flex;flex-wrap:wrap;gap:.5rem;min-height:60px;">
+              <span style="color:var(--muted);font-size:.8rem;">Nenhum selo gerado ainda.</span>
+            </div>
+          </div>
+        </div>
+ 
+      </div>
+    </div>
+ 
+  </div><!-- /main -->
+ 
+  <!-- STATUS BAR -->
+  <div class="statusbar">
+    <span><span class="live-dot"></span><span class="status-ok">Online</span></span>
+    <span>HR Magazine Media Manager</span>
+    <span id="statusMsg">Pronto</span>
+    <span style="margin-left:auto;" id="statusClock">00:00:00</span>
+  </div>
+ 
+  <!-- Edit Modal -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal">
+      <div class="modal-title">&#x270F;&#xFE0F; Editar Video</div>
+      <input type="hidden" id="editIdx">
+      <div class="inp-row"><span class="inp-label">Titulo</span><input class="inp" id="editTitle"></div>
+      <div class="inp-row"><span class="inp-label">Fonte</span>
+        <select class="inp" id="editSrc">
+          <option value="youtube">YouTube</option>
+          <option value="vimeo">Vimeo</option>
+          <option value="instagram">Instagram</option>
+          <option value="facebook">Facebook</option>
+          <option value="mp4">MP4 Local</option>
+        </select>
+      </div>
+      <div class="inp-row"><span class="inp-label">URL/Path</span><input class="inp" id="editUrl"></div>
+      <div class="inp-row">
+        <span class="inp-label">Largura</span><input class="inp" id="editW" style="width:80px;flex:none;">
+        <span class="inp-label" style="min-width:35px;">Alt.</span><input class="inp" id="editH" style="width:80px;flex:none;">
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-g" onclick="closeEditModal()">Cancelar</button>
+        <button class="btn btn-c" onclick="saveEdit()">&#x1F4BE; Salvar</button>
+      </div>
+    </div>
+  </div>
+ 
+  <script>
+  // ════════════════════════════════════════════════════════════════
+  // STATE
+  // ════════════════════════════════════════════════════════════════
+  var videos = [];
+  var sealHistory = [];
+  var selectedMonth = null;
+  var isRecording = false;
+  var mediaRecorder = null;
+  var audioChunks = [];
+  var synth = window.speechSynthesis || null;
+ 
+  var MONTHS = [
+    {id:"jan", label:"Janeiro",  emoji:"&#x2744;&#xFE0F;"},
+    {id:"feb", label:"Fevereiro",emoji:"&#x1F499;"},
+    {id:"mar", label:"Marco",    emoji:"&#x1F33C;"},
+    {id:"apr", label:"Abril",    emoji:"&#x1F338;"},
+    {id:"may", label:"Maio",     emoji:"&#x1F33B;"},
+    {id:"jun", label:"Junho",    emoji:"&#x2600;&#xFE0F;"},
+    {id:"jul", label:"Julho",    emoji:"&#x1F4A6;"},
+    {id:"aug", label:"Agosto",   emoji:"&#x1F525;"}
+  ];
+ 
+  // ════════════════════════════════════════════════════════════════
+  // SECTION SWITCHER
+  // ════════════════════════════════════════════════════════════════
+  function showSection(name) {
+    ["video","audio","seal"].forEach(function(s) {
+      document.getElementById("sec-"+s).classList.remove("active");
+      document.getElementById("ttab-"+s).classList.remove("active");
+    });
+    document.getElementById("sec-"+name).classList.add("active");
+    document.getElementById("ttab-"+name).classList.add("active");
+    setStatus("Secao: " + name);
+  }
+ 
+  // ════════════════════════════════════════════════════════════════
+  // VIDEO MANAGER
+  // ════════════════════════════════════════════════════════════════
+  var SRC_CLASS = {youtube:"src-yt",vimeo:"src-vm",instagram:"src-ig",facebook:"src-fb",mp4:"src-mp4"};
+  var SRC_LABEL = {youtube:"YT",vimeo:"VM",instagram:"IG",facebook:"FB",mp4:"MP4"};
+ 
+  function updateSrcPlaceholder() {
+    var src = document.getElementById("vSrc").value;
+    var urlInp = document.getElementById("vUrl");
+    var ph = {
+      youtube:"https://youtube.com/watch?v=...",
+      vimeo:"https://vimeo.com/...",
+      instagram:"https://instagram.com/p/...",
+      facebook:"https://facebook.com/video/...",
+      mp4:"/caminho/para/video.mp4"
+    };
+    urlInp.placeholder = ph[src] || "";
+  }
+ 
+  function addVideo() {
+    var src   = document.getElementById("vSrc").value;
+    var url   = document.getElementById("vUrl").value.trim();
+    var title = document.getElementById("vTitle").value.trim() || ("Video " + (videos.length+1));
+    var w     = document.getElementById("vW").value.trim() || "1920";
+    var h     = document.getElementById("vH").value.trim() || "1080";
+    if (!url) { alert("Informe a URL ou caminho do video."); return; }
+    videos.push({ src:src, url:url, title:title, w:w, h:h });
+    renderVideoTable();
+    document.getElementById("vUrl").value = "";
+    document.getElementById("vTitle").value = "";
+    setStatus("Video adicionado: " + title);
+  }
+ 
+  function renderVideoTable() {
+    var tb = document.getElementById("videoTableBody");
+    document.getElementById("videoCount").textContent = videos.length + " video" + (videos.length!==1?"s":"");
+    if (videos.length === 0) {
+      tb.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:1.5rem;">Nenhum video adicionado</td></tr>';
+      return;
+    }
+    tb.innerHTML = videos.map(function(v, i) {
+      return '<tr>' +
+        '<td><span class="src-badge ' + SRC_CLASS[v.src] + '">' + SRC_LABEL[v.src] + '</span></td>' +
+        '<td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + v.title + '">' + v.title + '</td>' +
+        '<td>' + v.w + 'x' + v.h + '</td>' +
+        '<td><button class="btn btn-g" style="padding:.2rem .5rem;font-size:.7rem;" onclick="previewVideo(' + i + ')">&#x25B6;</button> ' +
+        '<button class="btn btn-g" style="padding:.2rem .5rem;font-size:.7rem;" onclick="openEditModal(' + i + ')">&#x270F;&#xFE0F;</button> ' +
+        '<button class="btn btn-r" style="padding:.2rem .5rem;font-size:.7rem;" onclick="deleteVideo(' + i + ')">&#x1F5D1;</button></td>' +
+        '</tr>';
+    }).join("");
+  }
+ 
+  function deleteVideo(i) {
+    if (confirm("Remover este video da biblioteca?")) {
+      videos.splice(i, 1);
+      renderVideoTable();
+      document.getElementById("videoPreview").innerHTML = "Selecione um video para pre-visualizar";
+    }
+  }
+ 
+  function previewVideo(i) {
+    var v = videos[i];
+    var pv = document.getElementById("videoPreview");
+    if (v.src === "youtube") {
+      var vid = extractYTID(v.url);
+      if (vid) {
+        pv.innerHTML = '<iframe width="100%" height="240" src="https://www.youtube.com/embed/' + vid +
+          '" frameborder="0" allow="autoplay;encrypted-media" allowfullscreen style="border-radius:6px;"></iframe>';
+        return;
+      }
+    }
+    if (v.src === "vimeo") {
+      var vid2 = v.url.match(/vimeo\.com\/(\d+)/);
+      if (vid2) {
+        pv.innerHTML = '<iframe width="100%" height="240" src="https://player.vimeo.com/video/' + vid2[1] +
+          '" frameborder="0" allow="autoplay;fullscreen" allowfullscreen style="border-radius:6px;"></iframe>';
+        return;
+      }
+    }
+    if (v.src === "mp4") {
+      pv.innerHTML = '<video controls style="width:100%;border-radius:6px;max-height:240px;"><source src="' + v.url + '" type="video/mp4">Seu navegador nao suporta video.</video>';
+      return;
+    }
+    pv.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--muted);">&#x1F517; <a href="' + v.url + '" target="_blank" style="color:var(--cyan);">Abrir em nova aba</a></div>';
+  }
+ 
+  function extractYTID(url) {
+    var m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/))([-\w]+)/);
+    return m ? m[1] : null;
+  }
+ 
+  function openEditModal(i) {
+    var v = videos[i];
+    document.getElementById("editIdx").value = i;
+    document.getElementById("editTitle").value = v.title;
+    document.getElementById("editSrc").value = v.src;
+    document.getElementById("editUrl").value = v.url;
+    document.getElementById("editW").value = v.w;
+    document.getElementById("editH").value = v.h;
+    document.getElementById("editModal").classList.add("open");
+  }
+  function closeEditModal() {
+    document.getElementById("editModal").classList.remove("open");
+  }
+  function saveEdit() {
+    var i = parseInt(document.getElementById("editIdx").value);
+    videos[i] = {
+      title: document.getElementById("editTitle").value,
+      src:   document.getElementById("editSrc").value,
+      url:   document.getElementById("editUrl").value,
+      w:     document.getElementById("editW").value,
+      h:     document.getElementById("editH").value,
+    };
+    closeEditModal();
+    renderVideoTable();
+    setStatus("Video editado: " + videos[i].title);
+  }
+  document.getElementById("editModal").addEventListener("click", function(e) {
+    if (e.target === this) closeEditModal();
+  });
+ 
+  function exportVideos() {
+    var data = JSON.stringify(videos, null, 2);
+    var blob = new Blob([data], {type:"application/json"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "hr_mag_videos.json";
+    a.click();
+    setStatus("Videos exportados.");
+  }
+ 
+  function importVideos() {
+    var inp = document.createElement("input");
+    inp.type = "file"; inp.accept = ".json";
+    inp.onchange = function(e) {
+      var f = e.target.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function(ev) {
+        try {
+          var data = JSON.parse(ev.target.result);
+          if (!Array.isArray(data)) throw new Error("Formato invalido");
+          videos = data;
+          renderVideoTable();
+          setStatus("Importados " + videos.length + " videos.");
+        } catch(err) { alert("Erro ao importar: " + err.message); }
+      };
+      r.readAsText(f);
+    };
+    inp.click();
+  }
+ 
+  // Video Drop Zone
+  function handleDragOver(e) { e.preventDefault(); e.currentTarget.classList.add("dragging"); }
+  function handleDragLeave(e) { e.currentTarget.classList.remove("dragging"); }
+ 
+  function handleVideoDrop(e) {
+    e.preventDefault();
+    e.currentTarget.classList.remove("dragging");
+    var files = e.dataTransfer.files;
+    if (files.length > 0) processVideoFile(files[0]);
+  }
+  function handleVideoFile(e) {
+    if (e.target.files.length > 0) processVideoFile(e.target.files[0]);
+  }
+  function processVideoFile(file) {
+    var url = URL.createObjectURL(file);
+    videos.push({ src:"mp4", url:url, title:file.name, w:"1920", h:"1080" });
+    renderVideoTable();
+    setStatus("Arquivo carregado: " + file.name);
+    document.querySelector("#videoDropzone p").textContent = file.name + " pronto para comprimir.";
+  }
+ 
+  function compressVideo() {
+    var statusEl = document.getElementById("compressStatus");
+    var fill = document.getElementById("compressFill");
+    statusEl.style.color = "var(--cyan)";
+    statusEl.textContent = "Compressao iniciada... (simulacao FFmpeg)";
+    var p = 0;
+    var t = setInterval(function() {
+      p += Math.random() * 8;
+      if (p >= 100) { p = 100; clearInterval(t); }
+      fill.style.width = p.toFixed(0) + "%";
+      if (p === 100) {
+        statusEl.style.color = "#88ff88";
+        statusEl.textContent = "Compressao concluida!";
+        setStatus("FFmpeg: compressao finalizada.");
+      }
+    }, 150);
+  }
+ 
+  // ════════════════════════════════════════════════════════════════
+  // AUDIO STUDIO
+  // ════════════════════════════════════════════════════════════════
+  function termLog(msg, cls) {
+    var t = document.getElementById("audioTerminal");
+    var d = document.createElement("div");
+    d.className = "terminal-line" + (cls ? " " + cls : "");
+    var ts = new Date(); var h=String(ts.getHours()).padStart(2,"0");
+    var m=String(ts.getMinutes()).padStart(2,"0");
+    var s=String(ts.getSeconds()).padStart(2,"0");
+    d.textContent = "["+h+":"+m+":"+s+"] " + msg;
+    t.appendChild(d);
+    t.scrollTop = t.scrollHeight;
+  }
+ 
+  function audioCmd(cmd) {
+    var messages = {
+      open:    "Abrindo seletor de arquivo de audio...",
+      cut:     "Modo corte ativado. Selecione inicio e fim.",
+      join:    "Modo uniao de arquivos ativado.",
+      denoise: "Aplicando reducao de ruido (filtro -af anlmdn)...",
+      convert: "Iniciando conversao de formato...",
+      export:  "Exportando arquivo de audio...",
+    };
+    if (cmd === "record") {
+      startRecording();
+      return;
+    }
+    if (cmd === "stop") {
+      stopRecording();
+      return;
+    }
+    if (cmd === "open") {
+      document.getElementById("audioFileInput").click();
+      return;
+    }
+    if (cmd === "tts") {
+      doTTS();
+      return;
+    }
+    termLog(messages[cmd] || cmd, null);
+    setStatus("Audio: " + cmd);
+  }
+ 
+  function startRecording() {
+    if (isRecording) { termLog("Ja gravando!", "error"); return; }
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream) {
+      mediaRecorder = new MediaRecorder(stream);
+      audioChunks = [];
+      mediaRecorder.ondataavailable = function(e) { audioChunks.push(e.data); };
+      mediaRecorder.onstop = function() {
+        var blob = new Blob(audioChunks, {type:"audio/webm"});
+        var url = URL.createObjectURL(blob);
+        var el = document.getElementById("audioEl");
+        el.src = url;
+        document.getElementById("audioPlayer").style.display = "block";
+        termLog("Gravacao salva. Duracao aprox. " + audioChunks.length + " chunks.", "success");
+        isRecording = false;
+      };
+      mediaRecorder.start();
+      isRecording = true;
+      termLog("Gravacao iniciada...", null);
+      setStatus("Gravando...");
+    }).catch(function(err) {
+      termLog("Erro ao acessar microfone: " + err.message, "error");
+    });
+  }
+ 
+  function stopRecording() {
+    if (!isRecording || !mediaRecorder) { termLog("Nenhuma gravacao ativa.", "error"); return; }
+    mediaRecorder.stop();
+    termLog("Gravacao finalizada.", "success");
+    setStatus("Gravacao finalizada.");
+  }
+ 
+  function updateMixer(id, valId) {
+    document.getElementById(valId).textContent = document.getElementById(id).value;
+  }
+ 
+  function handleAudioDrop(e) {
+    e.preventDefault();
+    e.currentTarget.classList.remove("dragging");
+    var files = e.dataTransfer.files;
+    if (files.length > 0) processAudioFile(files[0]);
+  }
+  function handleAudioFile(e) {
+    if (e.target.files.length > 0) processAudioFile(e.target.files[0]);
+  }
+  function processAudioFile(file) {
+    var url = URL.createObjectURL(file);
+    var el = document.getElementById("audioEl");
+    el.src = url;
+    document.getElementById("audioPlayer").style.display = "block";
+    document.querySelector("#audioDropzone p").textContent = file.name + " carregado.";
+    termLog("Arquivo carregado: " + file.name, "success");
+    setStatus("Audio: " + file.name);
+  }
+ 
+  function doTTS() {
+    var text = document.getElementById("ttsText").value.trim();
+    if (!text) { alert("Digite um texto para sintetizar."); return; }
+    if (!synth) { alert("Seu navegador nao suporta TTS."); return; }
+    synth.cancel();
+    var utt = new SpeechSynthesisUtterance(text);
+    utt.lang = document.getElementById("ttsLang").value;
+    utt.rate = parseFloat(document.getElementById("ttsRate").value);
+    utt.onstart = function() { termLog("TTS iniciado: " + text.substring(0,40) + "...", null); };
+    utt.onend   = function() { termLog("TTS concluido.", "success"); setStatus("TTS concluido."); };
+    utt.onerror = function(e) { termLog("Erro TTS: " + e.error, "error"); };
+    synth.speak(utt);
+    setStatus("TTS: sintetizando...");
+  }
+ 
+  function runTermCmd() {
+    var inp = document.getElementById("termInput");
+    var cmd = inp.value.trim();
+    if (!cmd) return;
+    termLog("$ " + cmd, null);
+    inp.value = "";
+    // Simulate command responses
+    var responses = {
+      "help":    "Comandos: ffmpeg, ffprobe, sox, play, rec",
+      "clear":   "__CLEAR__",
+      "version": "FFmpeg 6.0 (simulado) | HR Studio v1.0",
+      "ls":      "input.mp3  output.wav  vocals.flac  bg_music.mp3",
+    };
+    var r = null;
+    var lower = cmd.toLowerCase();
+    if (responses[lower]) { r = responses[lower]; }
+    else if (lower.indexOf("ffmpeg") !== -1) { r = "ffmpeg: processando... (simulacao)"; }
+    else if (lower.indexOf("sox") !== -1)    { r = "sox: aplicando efeito... (simulacao)"; }
+    else { r = "Comando reconhecido. Executando... (simulacao)"; }
+    if (r === "__CLEAR__") {
+      document.getElementById("audioTerminal").innerHTML =
+        '<div class="terminal-line muted">Terminal limpo.</div>';
+    } else {
+      setTimeout(function() { termLog(r, "success"); }, 300);
+    }
+  }
+ 
+  // ════════════════════════════════════════════════════════════════
+  // SEAL GENERATOR
+  // ════════════════════════════════════════════════════════════════
+  function buildMonthGrid() {
+    var grid = document.getElementById("monthGrid");
+    grid.innerHTML = MONTHS.map(function(m) {
+      return '<div class="seal-card" id="month-' + m.id + '" onclick="selectMonth(\"' + m.id + '\")">' +
+        '<div class="seal-icon">' + m.emoji + '</div>' +
+        '<div class="seal-label">' + m.label + '</div>' +
+        '</div>';
+    }).join("");
+  }
+ 
+  function selectMonth(id) {
+    selectedMonth = id;
+    document.querySelectorAll(".seal-card").forEach(function(c) { c.classList.remove("active"); });
+    var el = document.getElementById("month-" + id);
+    if (el) el.classList.add("active");
+    generateSeal();
+  }
+ 
+  function generateSeal() {
+    var canvas = document.getElementById("sealCanvas");
+    var ctx = canvas.getContext("2d");
+    var W = canvas.width, H = canvas.height;
+    var cx = W/2, cy = H/2, r = W/2 - 10;
+ 
+    var bg  = document.getElementById("sealBg").value;
+    var fg  = document.getElementById("sealFg").value;
+    var ed  = document.getElementById("sealEdition").value || "47";
+    var yr  = document.getElementById("sealYear").value || "2024";
+    var mo  = MONTHS.find(function(m){ return m.id === selectedMonth; });
+    var moLabel = mo ? mo.label : "Edicao";
+ 
+    // Clear
+    ctx.clearRect(0,0,W,H);
+ 
+    // Outer ring
+    ctx.beginPath();
+    ctx.arc(cx,cy,r,0,Math.PI*2);
+    ctx.fillStyle = bg;
+    ctx.fill();
+ 
+    // Inner ring
+    ctx.beginPath();
+    ctx.arc(cx,cy,r-12,0,Math.PI*2);
+    ctx.strokeStyle = fg;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+ 
+    // Inner circle background
+    ctx.beginPath();
+    ctx.arc(cx,cy,r-18,0,Math.PI*2);
+    ctx.fillStyle = "rgba(0,0,0,0.25)";
+    ctx.fill();
+ 
+    // Logo
+    ctx.fillStyle = fg;
+    ctx.font = "bold " + Math.floor(W*0.09) + "px Segoe UI";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("HR", cx, cy - r*0.22);
+    ctx.font = "bold " + Math.floor(W*0.055) + "px Segoe UI";
+    ctx.fillText("MAGAZINE", cx, cy - r*0.22 + Math.floor(W*0.11));
+ 
+    // Edition number
+    ctx.font = "bold " + Math.floor(W*0.17) + "px Segoe UI";
+    ctx.fillText("ED." + ed, cx, cy + r*0.1);
+ 
+    // Month
+    ctx.font = Math.floor(W*0.065) + "px Segoe UI";
+    ctx.fillText(moLabel, cx, cy + r*0.36);
+ 
+    // Year
+    ctx.font = Math.floor(W*0.055) + "px Segoe UI";
+    ctx.fillText(yr, cx, cy + r*0.54);
+ 
+    // Curved text on ring
+    drawCircleText(ctx, "EDICAO ESPECIAL  •  PRODUCAO DIGITAL  •  ", cx, cy, r-5, fg, Math.floor(W*0.038));
+ 
+    setStatus("Selo gerado: ED." + ed + " - " + moLabel);
+  }
+ 
+  function drawCircleText(ctx, text, cx, cy, radius, color, fontSize) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.font = "bold " + fontSize + "px Segoe UI";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    var totalAngle = Math.PI * 2;
+    var charAngle = totalAngle / text.length;
+    for (var i = 0; i < text.length; i++) {
+      var angle = -Math.PI/2 + charAngle * i;
+      ctx.save();
+      ctx.translate(
+        cx + radius * Math.cos(angle),
+        cy + radius * Math.sin(angle)
+      );
+      ctx.rotate(angle + Math.PI/2);
+      ctx.fillText(text[i], 0, 0);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+ 
+  function downloadSeal() {
+    var canvas = document.getElementById("sealCanvas");
+    var fmt = document.getElementById("sealFormat").value.toLowerCase();
+    var mtype = fmt === "webp" ? "image/webp" : (fmt === "png" ? "image/png" : "image/png");
+    var a = document.createElement("a");
+    a.href = canvas.toDataURL(mtype);
+    a.download = "hr_magazine_selo_ed" + (document.getElementById("sealEdition").value||"47") + "." + fmt;
+    a.click();
+    setStatus("Selo baixado.");
+  }
+ 
+  function copySealToClipboard() {
+    var canvas = document.getElementById("sealCanvas");
+    canvas.toBlob(function(blob) {
+      var item = new ClipboardItem({"image/png": blob});
+      navigator.clipboard.write([item]).then(function() {
+        setStatus("Selo copiado para a area de transferencia.");
+        alert("Selo copiado!");
+      }).catch(function() {
+        alert("Nao foi possivel copiar. Use o botao Baixar.");
+      });
+    });
+  }
+ 
+  // ════════════════════════════════════════════════════════════════
+  // UTILS
+  // ════════════════════════════════════════════════════════════════
+  function setStatus(msg) {
+    document.getElementById("statusMsg").textContent = msg;
+  }
+ 
+  function updateClock() {
+    var d = new Date();
+    var s = [d.getHours(),d.getMinutes(),d.getSeconds()].map(function(x){return String(x).padStart(2,"0");}).join(":");
+    document.getElementById("clockDisp").textContent = s;
+    document.getElementById("statusClock").textContent = s;
+  }
+ 
+  // ════════════════════════════════════════════════════════════════
+  // INIT
+  // ════════════════════════════════════════════════════════════════
+  updateClock();
+  setInterval(updateClock, 1000);
+  buildMonthGrid();
+  generateSeal();
+  </script>
+</body>
+</html>

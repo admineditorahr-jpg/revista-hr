@@ -1,0 +1,505 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="description" content="HR Magazine - Flipbook 3D Profissional com IA Residente">
+    <title>HR Magazine - Flipbook 3D Profissional</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { width: 100%; height: 100%; background: #0a0e17; color: #f4f4f4; font-family: 'Segoe UI', Arial, sans-serif; overflow: hidden; }
+        
+        .container { width: 100%; height: 100%; display: flex; flex-direction: column; }
+        
+        header { height: 70px; background: linear-gradient(180deg, #0d1117, #070b12); border-bottom: 3px solid #00ffcc; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; z-index: 100; box-shadow: 0 4px 20px rgba(0,255,204,0.15); }
+        
+        .logo { font-size: 18px; font-weight: bold; color: #00ffcc; letter-spacing: 2px; }
+        .logo-sub { font-size: 10px; color: #9ca3af; }
+        
+        .controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        
+        .btn { background: #005fb8; border: 1px solid rgba(0,255,204,0.3); color: white; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: bold; transition: all 0.2s; }
+        .btn:hover:not(:disabled) { background: #106ebe; border-color: #00ffcc; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,255,204,0.2); }
+        .btn:disabled { background: #333; cursor: not-allowed; opacity: 0.5; }
+        .btn-primary { background: #00aa44; }
+        .btn-primary:hover:not(:disabled) { background: #00cc55; }
+        
+        .input-group { display: flex; gap: 6px; align-items: center; }
+        .input-group input { background: #1f2937; border: 1px solid rgba(255,255,255,0.15); color: #f4f4f4; padding: 6px 10px; border-radius: 4px; font-size: 11px; width: 50px; }
+        .input-group input:focus { outline: none; border-color: #00ffcc; box-shadow: 0 0 8px rgba(0,255,204,0.3); }
+        
+        .viewer { flex: 1; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0c0f17, #1a1f2e); position: relative; overflow: hidden; }
+        
+        .livro { position: relative; width: 90%; max-width: 1000px; aspect-ratio: 1.4; perspective: 1500px; }
+        
+        .livro-container { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; }
+        
+        .pagina { position: absolute; width: 50%; height: 100%; background: white; display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 15px 50px rgba(0,0,0,0.4); }
+        
+        .pagina-esquerda { left: 0; border-radius: 8px 0 0 8px; background: linear-gradient(to right, #f5f5f0, #fff 3%, #fff 97%, #efefea); transform-origin: right center; }
+        
+        .pagina-direita { right: 0; border-radius: 0 8px 8px 0; background: linear-gradient(to left, #f5f5f0, #fff 3%, #fff 97%, #efefea); transform-origin: left center; }
+        
+        .pagina-esquerda::before { content: ''; position: absolute; top: 0; left: 0; width: 35%; height: 100%; background: linear-gradient(to right, rgba(0,0,0,0.08), transparent); pointer-events: none; z-index: 2; }
+        
+        .pagina-direita::after { content: ''; position: absolute; top: 0; right: 0; width: 35%; height: 100%; background: linear-gradient(to left, rgba(0,0,0,0.08), transparent); pointer-events: none; z-index: 2; }
+        
+        .pagina-img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .spine { position: absolute; left: 50%; top: 1%; transform: translateX(-50%); width: 18px; height: 98%; background: linear-gradient(90deg, rgba(0,0,0,0.5), rgba(0,0,0,0.15) 25%, rgba(0,0,0,0.15) 75%, rgba(0,0,0,0.5)); z-index: 1001; pointer-events: none; border-radius: 2px; box-shadow: inset -3px 0 8px rgba(0,0,0,0.3), inset 3px 0 8px rgba(0,0,0,0.3); }
+        
+        .sombra-livro { position: absolute; bottom: -25px; left: 3%; right: 3%; height: 30px; background: radial-gradient(ellipse 80% 100%, rgba(0,0,0,0.5), transparent 70%); z-index: -1; pointer-events: none; filter: blur(2px); }
+        
+        .numero-pagina { position: absolute; bottom: 12px; font-size: 11px; color: #aaa; font-weight: bold; }
+        .numero-pagina-esquerda { left: 15px; }
+        .numero-pagina-direita { right: 15px; }
+        
+        .placeholder { width: 100%; height: 100%; background: linear-gradient(135deg, #1a1f2e, #0c0f17); display: flex; align-items: center; justify-content: center; color: #9ca3af; font-size: 12px; }
+        
+        footer { height: 50px; background: #0d1117; border-top: 1px solid rgba(0,255,204,0.2); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 10px; color: #9ca3af; }
+        
+        .status { display: flex; gap: 20px; }
+        .status-item { display: flex; align-items: center; gap: 6px; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #00ffcc; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 9999; display: none; align-items: center; justify-content: center; }
+        .modal.show { display: flex; }
+        .modal-box { background: #1a1f2e; border: 2px solid #00ffcc; border-radius: 12px; padding: 30px; max-width: 450px; width: 90%; max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,255,204,0.2); }
+        .modal-box h3 { color: #00ffcc; margin-bottom: 15px; font-size: 16px; }
+        .modal-box p { color: #ccc; line-height: 1.6; font-size: 12px; margin: 10px 0; }
+        .modal-box input, .modal-box select { width: 100%; background: #0c0f17; border: 1px solid rgba(255,255,255,0.1); color: #f4f4f4; padding: 10px; border-radius: 6px; margin: 10px 0; font-size: 12px; }
+        .modal-box input:focus, .modal-box select:focus { outline: none; border-color: #00ffcc; }
+        .modal-btns { display: flex; gap: 10px; margin-top: 15px; }
+        .modal-btn { flex: 1; padding: 10px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 11px; }
+        .modal-btn.ok { background: #00aa44; color: white; }
+        .modal-btn.cancel { background: #374151; color: #ccc; }
+        
+        #folderInput { display: none; }
+        
+        @media (max-width: 768px) {
+            .livro { max-width: 100%; }
+            .controls { flex-direction: column; width: 100%; }
+            .btn { font-size: 10px; padding: 6px 10px; }
+            header { height: 60px; }
+        }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .pagina { animation: fadeIn 0.4s ease-out; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <div class="logo">📖 HR Magazine - Flipbook 3D</div>
+                <div class="logo-sub">Profissional com IA Residente</div>
+            </div>
+            <div class="controls">
+                <button class="btn" onclick="document.getElementById('folderInput').click()">📁 Escolher Pasta</button>
+                <input type="file" id="folderInput" webkitdirectory directory multiple onchange="ia.carregarPasta(event)">
+                <button class="btn" onclick="ia.paginaAnterior()" id="btnAnterior">◀ Anterior</button>
+                <div class="input-group">
+                    <input type="number" id="inputPagina" min="1" max="300" value="1" onkeypress="if(event.key==='Enter')ia.irParaPagina()">
+                    <span style="font-size:11px;color:#9ca3af;" id="totalPaginas">/ 300</span>
+                </div>
+                <button class="btn" onclick="ia.paginaProxima()" id="btnProximo">Próxima ▶</button>
+                <button class="btn" onclick="ia.abrirZoom()">🔍 Zoom</button>
+                <button class="btn" onclick="ia.abrirConfig()">⚙️ Config</button>
+                <button class="btn btn-primary" onclick="ia.compartilhar()">📤 Compartilhar</button>
+            </div>
+        </header>
+
+        <div class="viewer">
+            <div class="livro" id="livro">
+                <div class="livro-container" id="livroContainer">
+                    <div class="pagina pagina-esquerda" id="paginaEsquerda">
+                        <div class="placeholder">Carregando...</div>
+                        <div class="numero-pagina numero-pagina-esquerda" id="numEsquerda">1</div>
+                    </div>
+                    <div class="pagina pagina-direita" id="paginaDireita">
+                        <div class="placeholder">Carregando...</div>
+                        <div class="numero-pagina numero-pagina-direita" id="numDireita">2</div>
+                    </div>
+                </div>
+                <div class="spine"></div>
+                <div class="sombra-livro"></div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="status">
+                <div class="status-item">
+                    <div class="status-dot"></div>
+                    <span>Flipbook 3D Ativo</span>
+                </div>
+                <div class="status-item">
+                    <span id="statusPagina">Página 1-2</span>
+                </div>
+                <div class="status-item">
+                    <span id="statusIA">IA: Pronta</span>
+                </div>
+            </div>
+            <div style="text-align:right;">
+                <span>HR Magazine © 2026 | Flipbook 3D Profissional com IA Residente</span>
+            </div>
+        </footer>
+    </div>
+
+    <div class="modal" id="modalZoom">
+        <div class="modal-box">
+            <h3>🔍 Zoom</h3>
+            <p>Nível de zoom: <strong id="zoomLevel">100%</strong></p>
+            <input type="range" id="zoomSlider" min="50" max="300" value="100" onchange="ia.aplicarZoom(this.value)" style="width:100%;cursor:pointer;">
+            <div class="modal-btns">
+                <button class="modal-btn ok" onclick="ia.fecharZoom()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="modalConfig">
+        <div class="modal-box">
+            <h3>⚙️ Configurações</h3>
+            <label style="color:#00ffcc;font-size:11px;">Som de Virar Página</label>
+            <input type="checkbox" id="somAtivo" checked onchange="ia.salvarConfig()"> Ativado
+            <br>
+            <label style="color:#00ffcc;font-size:11px;">Modo Noturno</label>
+            <input type="checkbox" id="modoNoturno" onchange="ia.aplicarModoNoturno()"> Ativado
+            <br>
+            <label style="color:#00ffcc;font-size:11px;">Velocidade de Animação</label>
+            <select id="velocidade" onchange="ia.salvarConfig()">
+                <option value="0.3">Rápida</option>
+                <option value="0.5" selected>Normal</option>
+                <option value="0.8">Lenta</option>
+            </select>
+            <label style="color:#00ffcc;font-size:11px;">Qualidade de Imagem</label>
+            <select id="qualidade" onchange="ia.salvarConfig()">
+                <option value="low">Baixa (rápido)</option>
+                <option value="medium" selected>Média</option>
+                <option value="high">Alta (lento)</option>
+            </select>
+            <div class="modal-btns">
+                <button class="modal-btn ok" onclick="ia.fecharConfig()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var ia = {
+            paginaAtual: 1,
+            paginaMin: 1,
+            paginaMax: 300,
+            velocidadeAnimacao: 0.5,
+            somAtivo: true,
+            modoNoturno: false,
+            qualidade: 'medium',
+            audioContext: null,
+            animandoAtualmente: false,
+            cacheImagens: {},
+            errosCarregamento: {},
+            tentativasCarregamento: {},
+            maxTentativas: 3,
+            arquivos: [],
+            
+            init: function(){
+                this.carregarConfig();
+                this.atualizarPaginas();
+                this.configurarEventos();
+                this.preCarregarProximas();
+                console.log('IA Residente: Inicializada com sucesso');
+            },
+            
+            configurarEventos: function(){
+                document.addEventListener('keydown', function(e){
+                    if(e.key === 'ArrowLeft') ia.paginaAnterior();
+                    if(e.key === 'ArrowRight') ia.paginaProxima();
+                    if(e.key === 'Home') ia.irParaPagina(1);
+                    if(e.key === 'End') ia.irParaPagina(ia.paginaMax);
+                });
+                
+                document.addEventListener('touchstart', function(e){
+                    ia.touchStart = e.touches[0].clientX;
+                });
+                
+                document.addEventListener('touchend', function(e){
+                    var touchEnd = e.changedTouches[0].clientX;
+                    if(ia.touchStart - touchEnd > 50) ia.paginaProxima();
+                    if(touchEnd - ia.touchStart > 50) ia.paginaAnterior();
+                });
+                
+                window.addEventListener('click', function(e){
+                    if(e.target.id === 'modalZoom') ia.fecharZoom();
+                    if(e.target.id === 'modalConfig') ia.fecharConfig();
+                });
+            },
+            
+            carregarConfig: function(){
+                var config = JSON.parse(localStorage.getItem('flipbookConfigIA') || '{}');
+                this.paginaAtual = config.pagina || 1;
+                this.somAtivo = config.som !== false;
+                this.modoNoturno = config.noturno || false;
+                this.velocidadeAnimacao = parseFloat(config.velocidade) || 0.5;
+                this.qualidade = config.qualidade || 'medium';
+                
+                document.getElementById('somAtivo').checked = this.somAtivo;
+                document.getElementById('modoNoturno').checked = this.modoNoturno;
+                document.getElementById('velocidade').value = this.velocidadeAnimacao;
+                document.getElementById('qualidade').value = this.qualidade;
+                
+                if(this.modoNoturno) this.aplicarModoNoturno();
+            },
+            
+            salvarConfig: function(){
+                this.somAtivo = document.getElementById('somAtivo').checked;
+                this.velocidadeAnimacao = parseFloat(document.getElementById('velocidade').value);
+                this.qualidade = document.getElementById('qualidade').value;
+                
+                var config = {
+                    pagina: this.paginaAtual,
+                    som: this.somAtivo,
+                    noturno: this.modoNoturno,
+                    velocidade: this.velocidadeAnimacao,
+                    qualidade: this.qualidade
+                };
+                localStorage.setItem('flipbookConfigIA', JSON.stringify(config));
+            },
+            
+            aplicarModoNoturno: function(){
+                this.modoNoturno = document.getElementById('modoNoturno').checked;
+                if(this.modoNoturno){
+                    document.body.style.background = '#1a1a1a';
+                    document.querySelector('.viewer').style.background = 'linear-gradient(135deg, #1a1a1a, #2a2a2a)';
+                } else {
+                    document.body.style.background = '#0a0e17';
+                    document.querySelector('.viewer').style.background = 'linear-gradient(135deg, #0c0f17, #1a1f2e)';
+                }
+                this.salvarConfig();
+            },
+            
+            criarAudioContext: function(){
+                if(!this.audioContext){
+                    try {
+                        this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    } catch(e){
+                        console.log('Áudio não suportado');
+                    }
+                }
+            },
+            
+            tocarSomVirarPagina: function(){
+                if(!this.somAtivo || !this.audioContext) return;
+                
+                try {
+                    var buf = this.audioContext.createBuffer(1, this.audioContext.sampleRate * 0.2, this.audioContext.sampleRate);
+                    var data = buf.getChannelData(0);
+                    
+                    for(var i = 0; i < data.length; i++){
+                        var t = i / data.length;
+                        var amplitude = (1 - t) * 0.35;
+                        data[i] = (Math.random() * 2 - 1) * amplitude;
+                    }
+                    
+                    var src = this.audioContext.createBufferSource();
+                    src.buffer = buf;
+                    
+                    var filt = this.audioContext.createBiquadFilter();
+                    filt.type = 'bandpass';
+                    filt.frequency.value = 3500;
+                    filt.Q.value = 1;
+                    
+                    var gain = this.audioContext.createGain();
+                    gain.gain.value = 0.35;
+                    
+                    src.connect(filt);
+                    filt.connect(gain);
+                    gain.connect(this.audioContext.destination);
+                    src.start(0);
+                } catch(e){
+                    console.log('Erro ao tocar som:', e);
+                }
+            },
+            
+            carregarPasta: function(event){
+                var files = Array.from(event.target.files);
+                var imagens = files.filter(f => /\.(jpg|jpeg|png|gif)$/i.test(f.name)).sort((a, b) => a.name.localeCompare(b.name));
+                
+                if(imagens.length === 0){
+                    alert('❌ Nenhuma imagem encontrada na pasta!');
+                    return;
+                }
+                
+                this.arquivos = imagens;
+                this.paginaMax = imagens.length;
+                this.paginaAtual = 1;
+                this.cacheImagens = {};
+                this.errosCarregamento = {};
+                this.tentativasCarregamento = {};
+                
+                document.getElementById('inputPagina').max = this.paginaMax;
+                document.getElementById('totalPaginas').innerText = '/ ' + this.paginaMax;
+                
+                this.atualizarPaginas();
+                this.preCarregarProximas();
+                
+                console.log('Pasta carregada: ' + imagens.length + ' imagens');
+            },
+            
+            carregarImagem: function(numeroPagina, callback){
+                var self = this;
+                
+                if(numeroPagina < 1 || numeroPagina > this.arquivos.length){
+                    callback(null);
+                    return;
+                }
+                
+                var arquivo = this.arquivos[numeroPagina - 1];
+                var chave = arquivo.name;
+                
+                if(this.cacheImagens[chave]){
+                    callback(this.cacheImagens[chave]);
+                    return;
+                }
+                
+                var reader = new FileReader();
+                reader.onload = function(e){
+                    var img = new Image();
+                    img.onload = function(){
+                        self.cacheImagens[chave] = img;
+                        callback(img);
+                    };
+                    img.onerror = function(){
+                        callback(null);
+                    };
+                    img.src = e.target.result;
+                };
+                reader.onerror = function(){
+                    callback(null);
+                };
+                reader.readAsDataURL(arquivo);
+            },
+            
+            atualizarPaginas: function(){
+                var self = this;
+                var paginaEsquerda = this.paginaAtual;
+                var paginaDireita = this.paginaAtual + 1;
+                
+                if(paginaEsquerda < this.paginaMin) paginaEsquerda = this.paginaMin;
+                if(paginaDireita > this.paginaMax) paginaDireita = this.paginaMax;
+                
+                document.getElementById('inputPagina').value = paginaEsquerda;
+                document.getElementById('statusPagina').innerText = 'Página ' + paginaEsquerda + '-' + paginaDireita;
+                document.getElementById('numEsquerda').innerText = paginaEsquerda;
+                document.getElementById('numDireita').innerText = paginaDireita;
+                
+                this.carregarImagem(paginaEsquerda, function(img){
+                    var el = document.getElementById('paginaEsquerda');
+                    if(img){
+                        el.innerHTML = '<img src="' + img.src + '" class="pagina-img" alt="Página ' + paginaEsquerda + '">';
+                    } else {
+                        el.innerHTML = '<div class="placeholder">Página ' + paginaEsquerda + ' não disponível</div>';
+                    }
+                    el.innerHTML += '<div class="numero-pagina numero-pagina-esquerda">' + paginaEsquerda + '</div>';
+                });
+                
+                this.carregarImagem(paginaDireita, function(img){
+                    var el = document.getElementById('paginaDireita');
+                    if(img){
+                        el.innerHTML = '<img src="' + img.src + '" class="pagina-img" alt="Página ' + paginaDireita + '">';
+                    } else {
+                        el.innerHTML = '<div class="placeholder">Página ' + paginaDireita + ' não disponível</div>';
+                    }
+                    el.innerHTML += '<div class="numero-pagina numero-pagina-direita">' + paginaDireita + '</div>';
+                });
+                
+                document.getElementById('btnAnterior').disabled = paginaEsquerda <= this.paginaMin;
+                document.getElementById('btnProximo').disabled = paginaDireita >= this.paginaMax;
+                
+                this.salvarConfig();
+            },
+            
+            preCarregarProximas: function(){
+                var self = this;
+                for(var i = 1; i <= 4; i++){
+                    var proxima = this.paginaAtual + (i * 2);
+                    if(proxima <= this.paginaMax){
+                        this.carregarImagem(proxima, function(){});
+                    }
+                }
+            },
+            
+            paginaProxima: function(){
+                if(this.animandoAtualmente || this.paginaAtual + 1 >= this.paginaMax) return;
+                this.animandoAtualmente = true;
+                this.criarAudioContext();
+                this.tocarSomVirarPagina();
+                this.paginaAtual += 2;
+                this.atualizarPaginas();
+                this.preCarregarProximas();
+                setTimeout(function(){ ia.animandoAtualmente = false; }, this.velocidadeAnimacao * 1000);
+            },
+            
+            paginaAnterior: function(){
+                if(this.animandoAtualmente || this.paginaAtual <= this.paginaMin) return;
+                this.animandoAtualmente = true;
+                this.criarAudioContext();
+                this.tocarSomVirarPagina();
+                this.paginaAtual -= 2;
+                this.atualizarPaginas();
+                this.preCarregarProximas();
+                setTimeout(function(){ ia.animandoAtualmente = false; }, this.velocidadeAnimacao * 1000);
+            },
+            
+            irParaPagina: function(num){
+                if(!num) num = parseInt(document.getElementById('inputPagina').value);
+                if(num >= this.paginaMin && num <= this.paginaMax){
+                    this.paginaAtual = num;
+                    this.atualizarPaginas();
+                    this.preCarregarProximas();
+                }
+            },
+            
+            abrirZoom: function(){
+                document.getElementById('modalZoom').classList.add('show');
+            },
+            
+            fecharZoom: function(){
+                document.getElementById('modalZoom').classList.remove('show');
+            },
+            
+            aplicarZoom: function(valor){
+                document.getElementById('zoomLevel').innerText = valor + '%';
+                document.getElementById('livro').style.transform = 'scale(' + (valor / 100) + ')';
+            },
+            
+            abrirConfig: function(){
+                document.getElementById('modalConfig').classList.add('show');
+            },
+            
+            fecharConfig: function(){
+                document.getElementById('modalConfig').classList.remove('show');
+            },
+            
+            compartilhar: function(){
+                var url = window.location.href;
+                var texto = 'Confira a HR Magazine - Flipbook 3D Profissional! ' + url;
+                
+                if(navigator.share){
+                    navigator.share({
+                        title: 'HR Magazine',
+                        text: 'Confira a revista com flipbook 3D profissional!',
+                        url: url
+                    });
+                } else {
+                    alert('Link: ' + url);
+                }
+            }
+        };
+        
+        window.addEventListener('load', function(){
+            ia.init();
+        });
+    </script>
+</body>
+</html>
+

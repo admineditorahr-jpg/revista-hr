@@ -1,0 +1,29 @@
+﻿{
+  "totalPaginas": 60,
+  "titulo": "H R Magazine + IA do Bem",
+  "edicao": 47,
+  "mes": "Agosto",
+  "ano": 2026,
+  "leitores": "6.5M+",
+  "editor": "Comendador Helio Reis",
+  "dominio": "www.editorahr.com.br",
+  "paginas": [
+    {"num":13,"tipo":"html","src":"html/P0013.html","video":"mp4/p0013.mp4"},
+    {"num":37,"tipo":"html","src":"html/P0037.html","video":"mp4/p0037.mp4"},
+    {"num":39,"tipo":"html","src":"html/P0039.html","video":"mp4/p0039.mp4"}
+  ],
+  "abas": [
+    {"id":"audio","nome":"Áudio","arquivo":"aba_audio.html"},
+    {"id":"config","nome":"Config","arquivo":"aba2.html"},
+    {"id":"deploy","nome":"Deploy","arquivo":"aba_deploy.html"},
+    {"id":"editor","nome":"Editor","arquivo":"aba_editor.html"},
+    {"id":"fatiador","nome":"Fatiador","arquivo":"aba_fatiador.html"},
+    {"id":"gerador","nome":"Gerador","arquivo":"aba_gerador.html"},
+    {"id":"linha_direta","nome":"Linha Direta","arquivo":"aba_linha_direta.html"},
+    {"id":"mapa","nome":"Mapa","arquivo":"aba_mapa.html"},
+    {"id":"studio","nome":"Studio","arquivo":"aba_studio.html"},
+    {"id":"video","nome":"Vídeo","arquivo":"aba_video.html"},
+    {"id":"assistente_ia","nome":"Assistente IA","arquivo":"aba_assistente_ia.html"},
+    {"id":"efeitos","nome":"Efeitos","arquivo":"aba_efeitos.html"}
+  ]
+}

@@ -1,0 +1,85 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Posicionador de Video</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #1a1a1a; color: #fff; font-family: Arial; padding: 20px; }
+h2 { margin-bottom: 10px; color: #ffa500; }
+.container { position: relative; display: inline-block; cursor: crosshair; }
+.container img { max-width: 100%; height: auto; display: block; border: 2px solid #333; }
+.marcador { position: absolute; border: 3px solid #00ff00; background: rgba(0,255,0,0.1); pointer-events: none; }
+#info { margin-top: 15px; background: #111; padding: 15px; border-radius: 8px; font-family: monospace; font-size: 14px; }
+#resultado { margin-top: 10px; background: #002200; padding: 15px; border-radius: 8px; font-family: monospace; white-space: pre; display: none; }
+.paginas { margin-bottom: 20px; }
+.paginas button { background: #333; color: #fff; border: 1px solid #555; padding: 10px 20px; margin: 5px; cursor: pointer; border-radius: 5px; font-size: 14px; }
+.paginas button:hover { background: #555; }
+.paginas button.ativo { background: #ffa500; color: #000; }
+</style>
+</head>
+<body>
+<h2>Posicionador de Video nas Paginas</h2>
+<p>Clique no canto SUPERIOR ESQUERDO e depois no canto INFERIOR DIREITO onde o video deve ficar.</p>
+<div class="paginas">
+    <button onclick="trocarPagina('p0014')" id="btn-p0014">Pagina 14 (Karen)</button>
+    <button onclick="trocarPagina('p0037')" id="btn-p0037">Pagina 37</button>
+    <button onclick="trocarPagina('p0039')" id="btn-p0039">Pagina 39</button>
+</div>
+<div class="container" id="container">
+    <img id="imagem" src="" alt="Selecione uma pagina">
+    <div class="marcador" id="marcador"></div>
+</div>
+<div id="info">Selecione uma pagina acima e clique na imagem.</div>
+<div id="resultado"></div>
+
+<script>
+let cliques = 0;
+let x1, y1, x2, y2;
+let paginaAtual = '';
+let coordenadas = {};
+
+function trocarPagina(pagina) {
+    paginaAtual = pagina;
+    document.querySelectorAll('.paginas button').forEach(b => b.classList.remove('ativo'));
+    document.getElementById('btn-' + pagina).classList.add('ativo');
+    const img = document.getElementById('imagem');
+    img.src = '../revista_jpg/' + pagina + '.jpg';
+    cliques = 0;
+    document.getElementById('marcador').style.display = 'none';
+    document.getElementById('info').textContent = 'Clique no canto SUPERIOR ESQUERDO do video.';
+}
+
+document.getElementById('container').addEventListener('click', function(e) {
+    if (!paginaAtual) { alert('Selecione uma pagina primeiro!'); return; }
+    const img = document.getElementById('imagem');
+    const rect = img.getBoundingClientRect();
+    const xPct = ((e.clientX - rect.left) / rect.width * 100).toFixed(1);
+    const yPct = ((e.clientY - rect.top) / rect.height * 100).toFixed(1);
+
+    if (cliques === 0) {
+        x1 = xPct; y1 = yPct;
+        cliques = 1;
+        document.getElementById('info').textContent = 'Ponto 1: ' + x1 + '%, ' + y1 + '%. Agora clique no canto INFERIOR DIREITO.';
+    } else {
+        x2 = xPct; y2 = yPct;
+        cliques = 0;
+        const marcador = document.getElementById('marcador');
+        marcador.style.left = x1 + '%';
+        marcador.style.top = y1 + '%';
+        marcador.style.width = (x2 - x1) + '%';
+        marcador.style.height = (y2 - y1) + '%';
+        marcador.style.display = 'block';
+
+        coordenadas[paginaAtual] = { x1: x1, y1: y1, x2: x2, y2: y2, largura: (x2-x1).toFixed(1), altura: (y2-y1).toFixed(1) };
+
+        document.getElementById('info').textContent = paginaAtual + ': Video em (' + x1 + '%, ' + y1 + '%) ate (' + x2 + '%, ' + y2 + '%) - Tamanho: ' + (x2-x1).toFixed(1) + '% x ' + (y2-y1).toFixed(1) + '%';
+
+        const res = document.getElementById('resultado');
+        res.style.display = 'block';
+        res.textContent = JSON.stringify(coordenadas, null, 2);
+    }
+});
+</script>
+</body>
+</html>

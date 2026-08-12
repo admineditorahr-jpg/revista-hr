@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Magazine — Prévia & Feedback</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body, html { width: 100%; height: 100%; background: linear-gradient(135deg, #0c0f17, #1a1f2e); color: #f4f4f4; font-family: 'Segoe UI', Arial, sans-serif; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .container { max-width: 900px; width: 100%; background: linear-gradient(135deg, #1a1f2e, #111827); border: 3px solid #00ffcc; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,255,204,0.2); }
+        .tv-header { background: linear-gradient(90deg, #005fb8, #00296b); padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #00ffcc; }
+        .tv-title { font-size: 18px; font-weight: bold; color: #fff; letter-spacing: 2px; }
+        .tv-tag { font-size: 10px; color: #00ffcc; background: rgba(0,255,204,0.15); border: 1px solid rgba(0,255,204,0.4); padding: 4px 10px; border-radius: 12px; }
+        .tv-body { display: flex; gap: 0; flex-wrap: wrap; }
+        .tv-foto { flex: 1; min-width: 300px; padding: 30px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.3); border-right: 1px solid rgba(0,255,204,0.2); }
+        .foto-frame { width: 100%; max-width: 280px; aspect-ratio: 3/4; background: linear-gradient(135deg, #1f2937, #374151); border: 3px solid rgba(0,255,204,0.4); border-radius: 12px; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+        .foto-frame img { width: 100%; height: 100%; object-fit: cover; }
+        .foto-placeholder { text-align: center; color: #9ca3af; }
+        .foto-placeholder .icon { font-size: 60px; margin-bottom: 12px; }
+        .foto-placeholder p { font-size: 12px; }
+        .foto-label { margin-top: 12px; font-size: 13px; color: #00ffcc; font-weight: bold; text-align: center; }
+        .tv-form { flex: 1; min-width: 300px; padding: 30px; display: flex; flex-direction: column; gap: 16px; }
+        .form-title { font-size: 16px; font-weight: bold; color: #00ffcc; margin-bottom: 5px; }
+        .form-desc { font-size: 12px; color: #9ca3af; line-height: 1.5; }
+        .campo { display: flex; flex-direction: column; gap: 5px; }
+        .campo label { font-size: 11px; color: #9ca3af; text-transform: uppercase; letter-spacing: 1px; }
+        .campo input, .campo textarea, .campo select { background: #0c0f17; border: 1px solid rgba(0,255,204,0.3); color: #f4f4f4; padding: 12px; border-radius: 8px; font-size: 14px; transition: all 0.2s; }
+        .campo input:focus, .campo textarea:focus { border-color: #00ffcc; outline: none; box-shadow: 0 0 10px rgba(0,255,204,0.2); }
+        .campo textarea { resize: vertical; min-height: 80px; }
+        .estrelas { display: flex; gap: 8px; }
+        .estrela { font-size: 28px; cursor: pointer; transition: all 0.2s; filter: grayscale(1); }
+        .estrela:hover, .estrela.ativa { filter: grayscale(0); transform: scale(1.2); }
+        .btn-enviar { background: linear-gradient(135deg, #00aa44, #006b2e); color: white; border: none; padding: 14px 24px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: bold; letter-spacing: 1px; transition: all 0.3s; }
+        .btn-enviar:hover { background: linear-gradient(135deg, #00cc55, #008a3a); box-shadow: 0 0 20px rgba(0,255,0,0.3); transform: translateY(-2px); }
+        .resposta-ia { background: rgba(0,255,204,0.08); border: 1px solid rgba(0,255,204,0.3); border-radius: 10px; padding: 16px; display: none; }
+        .resposta-ia.show { display: block; }
+        .resposta-ia .ia-label { font-size: 11px; color: #00ffcc; font-weight: bold; text-transform: uppercase; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .resposta-ia .ia-texto { font-size: 14px; color: #ccc; line-height: 1.7; }
+        .tv-footer { background: rgba(0,0,0,0.4); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; border-top: 1px solid rgba(0,255,204,0.2); }
+        .audio-btns { display: flex; gap: 8px; align-items: center; }
+        .btn-a { background: rgba(0,95,184,0.3); border: 1px solid rgba(0,255,204,0.4); color: #00ffcc; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: bold; transition: all 0.2s; }
+        .btn-a:hover { background: rgba(0,255,204,0.2); border-color: #00ffcc; }
+        .btn-a.tocando { background: rgba(255,165,0,0.3); border-color: #ffa500; color: #ffa500; animation: pulse 1s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1;}50%{opacity:0.7;} }
+        .vel-sel { background: #0c0f17; border: 1px solid rgba(0,255,204,0.3); color: #00ffcc; padding: 6px 10px; border-radius: 4px; font-size: 11px; }
+        .social-btns { display: flex; gap: 8px; }
+        .btn-social { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); color: #ccc; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 11px; transition: all 0.2s; text-decoration: none; }
+        .btn-social:hover { background: rgba(0,255,204,0.1); border-color: #00ffcc; color: #00ffcc; }
+        .sucesso { display: none; text-align: center; padding: 20px; }
+        .sucesso.show { display: block; }
+        .sucesso h3 { color: #00ffcc; font-size: 20px; margin-bottom: 10px; }
+        .sucesso p { color: #9ca3af; font-size: 13px; }
+        @media (max-width: 700px) { .tv-body { flex-direction: column; } .tv-foto { border-right: none; border-bottom: 1px solid rgba(0,255,204,0.2); padding: 20px; } .tv-form { padding: 20px; } .tv-title { font-size: 14px; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER TV -->
+        <div class="tv-header">
+            <div class="tv-title">📺 HR MAGAZINE — HORA CERTINHA</div>
+            <div class="tv-tag">✨ Quick • IA do Bem</div>
+        </div>
+
+        <!-- BODY -->
+        <div class="tv-body">
+            <!-- FOTO -->
+            <div class="tv-foto">
+                <div class="foto-frame">
+                    <img src="jpg/P0001.jpg" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" alt="Capa Edição 47">
+                    <div class="foto-placeholder" style="display:none;">
+                        <div class="icon">📖</div>
+                        <p>Capa da<br>Edição 47</p>
+                    </div>
+                </div>
+                <div class="foto-label">📖 Edição 47 — Em Breve!</div>
+            </div>
+
+            <!-- FORMULÁRIO -->
+            <div class="tv-form" id="form-area">
+                <div class="form-title">💬 Escreva para nós!</div>
+                <div class="form-desc">Sua opinião é muito importante. Diga o que gostou, sugira temas para a próxima edição!</div>
+
+                <div class="campo">
+                    <label>Seu Nome (opcional)</label>
+                    <input type="text" id="nome" placeholder="Como quer ser chamado?">
+                </div>
+                <div class="campo">
+                    <label>Sua Mensagem</label>
+                    <textarea id="mensagem" placeholder="Escreva aqui sua sugestão, elogio ou pergunta..."></textarea>
+                </div>
+                <div class="campo">
+                    <label>Tema que gostaria na próxima edição</label>
+                    <select id="tema">
+                        <option value="">Escolha um tema...</option>
+                        <option value="saude">🏥 Saúde e Bem-estar</option>
+                        <option value="tecnologia">💻 Tecnologia para Idosos</option>
+                        <option value="financas">💰 Finanças e Aposentadoria</option>
+                        <option value="cultura">🎭 Cultura e Lazer</option>
+                        <option value="familia">👨‍👩‍👧 Família e Relacionamentos</option>
+                        <option value="trabalho">💼 Mercado de Trabalho 50+</option>
+                        <option value="receitas">🍳 Receitas e Culinária</option>
+                        <option value="viagens">✈️ Viagens e Turismo</option>
+                        <option value="pets">🐕 Pets e Animais</option>
+                        <option value="outro">📝 Outro (escreva na mensagem)</option>
+                    </select>
+                </div>
+                <div class="campo">
+                    <label>Avaliação desta edição</label>
+                    <div class="estrelas" id="estrelas">
+                        <span class="estrela" onclick="avaliar(1)">⭐</span>
+                        <span class="estrela" onclick="avaliar(2)">⭐</span>
+                        <span class="estrela" onclick="avaliar(3)">⭐</span>
+                        <span class="estrela" onclick="avaliar(4)">⭐</span>
+                        <span class="estrela" onclick="avaliar(5)">⭐</span>
+                    </div>
+                </div>
+                <button class="btn-enviar" onclick="enviar()">📤 Enviar Mensagem</button>
+
+                <!-- RESPOSTA DA IA -->
+                <div class="resposta-ia" id="resposta-ia">
+                    <div class="ia-label">🤖 Resposta do Quick (IA do Bem):</div>
+                    <div class="ia-texto" id="ia-texto"></div>
+                </div>
+            </div>
+
+            <!-- SUCESSO -->
+            <div class="sucesso" id="sucesso">
+                <h3>✅ Mensagem Enviada!</h3>
+                <p>Obrigado pela sua participação! Sua opinião vai ajudar a melhorar a próxima edição.</p>
+                <button class="btn-enviar" onclick="novaMsg()" style="margin-top:15px;">📝 Enviar Outra</button>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="tv-footer">
+            <div class="audio-btns">
+                <button class="btn-a" id="btn-ouvir" onclick="ouvirPagina()">🔊 Ouvir</button>
+                <button class="btn-a" onclick="pararAudio()">⏹️ Parar</button>
+                <select class="vel-sel" id="velocidade" onchange="vel=parseFloat(this.value)">
+                    <option value="0.75">🐢 Lento</option>
+                    <option value="1" selected>▶ Normal</option>
+                    <option value="1.3">🐇 Rápido</option>
+                </select>
+            </div>
+            <div class="social-btns">
+                <a class="btn-social" onclick="compartilhar('whatsapp')">📱 WhatsApp</a>
+                <a class="btn-social" onclick="compartilhar('copiar')">📋 Copiar Link</a>
+                <a class="btn-social" onclick="compartilhar('share')">📤 Compartilhar</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var vel = 1, nota = 0;
+
+        // ═══ AVALIAÇÃO ═══
+        function avaliar(n) {
+            nota = n;
+            var estrelas = document.querySelectorAll('.estrela');
+            estrelas.forEach(function(e, i) {
+                e.classList.toggle('ativa', i < n);
+            });
+        }
+
+        // ═══ ENVIAR ═══
+        function enviar() {
+            var nome = document.getElementById('nome').value || 'Anônimo';
+            var msg = document.getElementById('mensagem').value;
+            var tema = document.getElementById('tema').value;
+
+            if (!msg.trim()) {
+                alert('Por favor, escreva uma mensagem!');
+                return;
+            }
+
+            // Gerar resposta da IA
+            var resposta = gerarResposta(nome, msg, tema, nota);
+
+            // Mostrar resposta
+            document.getElementById('ia-texto').innerText = resposta;
+            document.getElementById('resposta-ia').classList.add('show');
+
+            // Falar resposta
+            falar(resposta);
+
+            // Salvar no localStorage (telemetria local)
+            salvarFeedback(nome, msg, tema, nota);
+
+            // Enviar para KV (Cloudflare) se disponível
+            enviarKV(nome, msg, tema, nota);
+        }
+
+        function gerarResposta(nome, msg, tema, nota) {
+            var respostas = [
+                'Obrigado, ' + nome + '! Sua sugestão é muito valiosa para nós. Vamos considerar para a próxima edição!',
+                nome + ', que alegria receber sua mensagem! A equipe da HR Magazine agradece seu carinho e participação.',
+                'Recebemos sua mensagem, ' + nome + '! Cada opinião nos ajuda a criar uma revista melhor para você.',
+                nome + ', muito obrigado! Sua voz é importante para nós. Continue acompanhando a HR Magazine!'
+            ];
+            var idx = Math.floor(Math.random() * respostas.length);
+            var resp = respostas[idx];
+
+            if (tema) {
+                var temas = { saude:'Saúde', tecnologia:'Tecnologia', financas:'Finanças', cultura:'Cultura', familia:'Família', trabalho:'Trabalho', receitas:'Receitas', viagens:'Viagens', pets:'Pets' };
+                if (temas[tema]) resp += ' Anotamos seu interesse em ' + temas[tema] + '!';
+            }
+            if (nota >= 4) resp += ' Ficamos felizes com sua avaliação positiva! 😊';
+            else if (nota > 0 && nota < 3) resp += ' Vamos trabalhar para melhorar! Obrigado pela sinceridade.';
+
+            return resp;
+        }
+
+        // ═══ SALVAR LOCAL ═══
+        function salvarFeedback(nome, msg, tema, nota) {
+            var feedbacks = JSON.parse(localStorage.getItem('hr-feedbacks') || '[]');
+            feedbacks.push({
+                nome: nome,
+                mensagem: msg,
+                tema: tema,
+                nota: nota,
+                data: new Date().toISOString(),
+                pagina: 'previa'
+            });
+            localStorage.setItem('hr-feedbacks', JSON.stringify(feedbacks));
+        }
+
+        // ═══ ENVIAR KV (CLOUDFLARE) ═══
+        function enviarKV(nome, msg, tema, nota) {
+            var dados = { nome: nome, mensagem: msg, tema: tema, nota: nota, data: new Date().toISOString() };
+            fetch('/api/feedback', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dados)
+            }).catch(function() {
+                // Offline — já salvou no localStorage
+            });
+        }
+
+        // ═══ NOVA MENSAGEM ═══
+        function novaMsg() {
+            document.getElementById('nome').value = '';
+            document.getElementById('mensagem').value = '';
+            document.getElementById('tema').selectedIndex = 0;
+            nota = 0;
+            document.querySelectorAll('.estrela').forEach(function(e) { e.classList.remove('ativa'); });
+            document.getElementById('resposta-ia').classList.remove('show');
+            document.getElementById('sucesso').classList.remove('show');
+            document.getElementById('form-area').style.display = 'flex';
+        }
+
+        // ═══ ÁUDIO ═══
+        function ouvirPagina() {
+            var texto = 'Bem-vindo à Hora Certinha da HR Magazine! Aqui você pode escrever para nós. Diga o que gostou, sugira temas para a próxima edição, ou faça uma pergunta. Sua opinião é muito importante!';
+            falar(texto);
+        }
+
+        function falar(texto) {
+            pararAudio();
+            var u = new SpeechSynthesisUtterance(texto);
+            u.lang = 'pt-BR'; u.rate = vel; u.pitch = 1;
+            var btn = document.getElementById('btn-ouvir');
+            btn.classList.add('tocando');
+            u.onend = function() { btn.classList.remove('tocando'); };
+            u.onerror = function() { btn.classList.remove('tocando'); };
+            speechSynthesis.speak(u);
+        }
+
+        function pararAudio() {
+            speechSynthesis.cancel();
+            document.getElementById('btn-ouvir').classList.remove('tocando');
+        }
+
+        // ═══ COMPARTILHAR ═══
+        function compartilhar(tipo) {
+            var url = location.href;
+            var texto = '📺 Participe da Hora Certinha da HR Magazine! Escreva sua opinião e ajude a melhorar a revista. ';
+            if (tipo === 'whatsapp') {
+                window.open('https://wa.me/?text=' + encodeURIComponent(texto + url), '_blank');
+            } else if (tipo === 'copiar') {
+                navigator.clipboard.writeText(texto + url);
+                alert('✅ Link copiado!');
+            } else if (tipo === 'share') {
+                if (navigator.share) navigator.share({ title: 'HR Magazine - Hora Certinha', text: texto, url: url });
+                else { navigator.clipboard.writeText(texto + url); alert('✅ Link copiado!'); }
+            }
+        }
+    </script>
+</body>
+</html>
+

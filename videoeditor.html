@@ -1,0 +1,360 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor de Vídeo — HR Magazine</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #0c0f17; color: #f4f4f4; font-family: 'Segoe UI', Arial, sans-serif; height: 100vh; display: flex; flex-direction: column; }
+        header { background: #070b12; border-bottom: 1px solid rgba(0,95,184,0.4); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; }
+        header h1 { font-size: 14px; color: #00ffcc; }
+        .toolbar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+        .btn { background: rgba(0,95,184,0.3); border: 1px solid rgba(0,255,204,0.4); color: #00ffcc; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: bold; transition: all 0.2s; }
+        .btn:hover { background: rgba(0,255,204,0.2); }
+        .btn-danger { background: rgba(184,0,0,0.3); border-color: rgba(255,100,100,0.4); color: #ff6b6b; }
+
+        .workspace { flex: 1; display: flex; overflow: hidden; }
+        .canvas-area { flex: 1; position: relative; overflow: hidden; background: #1a1f2e; display: flex; align-items: center; justify-content: center; }
+        .pagina-bg { position: relative; width: 500px; height: 707px; background: #fff; box-shadow: 0 10px 40px rgba(0,0,0,0.5); overflow: hidden; }
+        .pagina-bg img { width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; }
+
+        .video-box { position: absolute; border: 2px dashed #00ffcc; cursor: move; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.7); min-width: 80px; min-height: 50px; }
+        .video-box.selected { border-color: #ffa500; border-style: solid; }
+        .video-box .thumb { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 32px; pointer-events: none; }
+        .video-box .thumb-label { position: absolute; bottom: 4px; left: 4px; font-size: 9px; color: #00ffcc; background: rgba(0,0,0,0.7); padding: 2px 5px; border-radius: 3px; pointer-events: none; }
+
+        .handle { position: absolute; width: 10px; height: 10px; background: #00ffcc; border: 1px solid #005fb8; border-radius: 50%; z-index: 10; }
+        .handle-tl { top: -5px; left: -5px; cursor: nw-resize; }
+        .handle-tc { top: -5px; left: 50%; margin-left: -5px; cursor: n-resize; }
+        .handle-tr { top: -5px; right: -5px; cursor: ne-resize; }
+        .handle-ml { top: 50%; margin-top: -5px; left: -5px; cursor: w-resize; }
+        .handle-mr { top: 50%; margin-top: -5px; right: -5px; cursor: e-resize; }
+        .handle-bl { bottom: -5px; left: -5px; cursor: sw-resize; }
+        .handle-bc { bottom: -5px; left: 50%; margin-left: -5px; cursor: s-resize; }
+        .handle-br { bottom: -5px; right: -5px; cursor: se-resize; }
+
+        .sidebar { width: 260px; background: #111827; border-left: 1px solid rgba(0,95,184,0.3); padding: 14px; overflow-y: auto; }
+        .sidebar h3 { font-size: 11px; color: #00ffcc; text-transform: uppercase; margin-bottom: 10px; letter-spacing: 1px; }
+        .campo { margin-bottom: 10px; }
+        .campo label { font-size: 10px; color: #9ca3af; display: block; margin-bottom: 4px; }
+        .campo input, .campo select { width: 100%; background: #0c0f17; border: 1px solid rgba(255,255,255,0.15); color: #f4f4f4; padding: 8px; border-radius: 6px; font-size: 12px; }
+        .campo input:focus { border-color: #00ffcc; outline: none; }
+        .info-box { background: rgba(0,255,204,0.05); border: 1px solid rgba(0,255,204,0.2); border-radius: 6px; padding: 10px; margin-top: 10px; font-size: 10px; color: #9ca3af; line-height: 1.6; }
+        .output-code { background: #0c0f17; border: 1px solid rgba(0,255,204,0.3); border-radius: 6px; padding: 10px; font-family: monospace; font-size: 10px; color: #00ffcc; white-space: pre-wrap; word-break: break-all; max-height: 200px; overflow-y: auto; margin-top: 10px; }
+
+        @media (max-width: 768px) {
+            .workspace { flex-direction: column; }
+            .sidebar { width: 100%; max-height: 200px; }
+            .pagina-bg { width: 300px; height: 424px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🎬 Editor de Vídeo — HR Magazine</h1>
+        <div class="toolbar">
+            <button class="btn" onclick="adicionarVideo()">➕ Adicionar Vídeo</button>
+            <button class="btn" onclick="exportar()">💾 Exportar (Leve)</button>
+            <button class="btn" onclick="copiarCodigo()">📋 Copiar Código</button>
+            <button class="btn btn-danger" onclick="removerSelecionado()">🗑️ Remover</button>
+            <button class="btn" onclick="window.location.href='index_editor.html'">🏠 Voltar</button>
+        </div>
+    </header>
+
+    <div class="workspace">
+        <div class="canvas-area">
+            <div class="pagina-bg" id="pagina">
+                <img id="bg-img" src="jpg/P0001.jpg" onerror="this.style.background='#f0f0f0';this.style.display='block';">
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <h3>📄 Página</h3>
+            <div class="campo">
+                <label>Número da Página</label>
+                <input type="number" id="num-pag" value="1" min="1" max="60" onchange="trocarPagina(this.value)">
+            </div>
+
+            <h3>🎬 Vídeo Selecionado</h3>
+            <div class="campo">
+                <label>URL do Vídeo</label>
+                <input type="text" id="video-url" placeholder="YouTube, Vimeo, Instagram ou MP4" onchange="atualizarUrl()">
+            </div>
+            <div class="campo">
+                <label>Tipo</label>
+                <select id="video-tipo" onchange="atualizarTipo()">
+                    <option value="youtube">YouTube</option>
+                    <option value="vimeo">Vimeo</option>
+                    <option value="instagram">Instagram</option>
+                    <option value="facebook">Facebook</option>
+                    <option value="mp4">MP4 Local</option>
+                </select>
+            </div>
+            <div class="campo">
+                <label>Posição X</label>
+                <input type="number" id="pos-x" value="0" onchange="atualizarPosManual()">
+            </div>
+            <div class="campo">
+                <label>Posição Y</label>
+                <input type="number" id="pos-y" value="0" onchange="atualizarPosManual()">
+            </div>
+            <div class="campo">
+                <label>Largura</label>
+                <input type="number" id="pos-w" value="200" onchange="atualizarPosManual()">
+            </div>
+            <div class="campo">
+                <label>Altura</label>
+                <input type="number" id="pos-h" value="112" onchange="atualizarPosManual()">
+            </div>
+            <div class="campo">
+                <label>Proporção</label>
+                <select id="proporcao">
+                    <option value="16:9">16:9 (Widescreen)</option>
+                    <option value="4:3">4:3 (Clássico)</option>
+                    <option value="1:1">1:1 (Quadrado)</option>
+                    <option value="livre">Livre</option>
+                </select>
+            </div>
+
+            <div class="info-box">
+                💡 <strong>Dica:</strong><br>
+                • Arraste o vídeo para posicionar<br>
+                • Use os 8 pontos para redimensionar<br>
+                • O resultado é LEVE (~200 bytes por vídeo)<br>
+                • No flipbook, vídeo fica em standby (▶)<br>
+                • Clique "Exportar" para gerar o JSON
+            </div>
+
+            <h3>📤 Código Gerado</h3>
+            <div class="output-code" id="output-code">Adicione um vídeo para ver o código...</div>
+        </div>
+    </div>
+
+    <script>
+        var videos = [];
+        var selecionado = null;
+        var arrastando = false;
+        var redimensionando = false;
+        var handleAtivo = '';
+        var offsetX = 0, offsetY = 0;
+        var startW = 0, startH = 0, startX = 0, startY = 0, startMX = 0, startMY = 0;
+        var paginaAtual = 1;
+
+        function adicionarVideo() {
+            var pagina = document.getElementById('pagina');
+            var id = 'vid_' + Date.now();
+            var box = document.createElement('div');
+            box.className = 'video-box selected';
+            box.id = id;
+            box.style.left = '100px';
+            box.style.top = '200px';
+            box.style.width = '200px';
+            box.style.height = '112px';
+            box.innerHTML = '<div class="thumb">▶</div><div class="thumb-label">Vídeo ' + (videos.length + 1) + '</div>' + criarHandles();
+
+            box.addEventListener('mousedown', function(e) { iniciarArraste(e, id); });
+            box.addEventListener('touchstart', function(e) { iniciarArrasteToque(e, id); });
+
+            pagina.appendChild(box);
+
+            var videoData = { id: id, url: '', tipo: 'youtube', x: 100, y: 200, w: 200, h: 112, pagina: paginaAtual };
+            videos.push(videoData);
+            selecionarVideo(id);
+            atualizarCodigo();
+        }
+
+        function criarHandles() {
+            return '<div class="handle handle-tl" data-handle="tl"></div>' +
+                   '<div class="handle handle-tc" data-handle="tc"></div>' +
+                   '<div class="handle handle-tr" data-handle="tr"></div>' +
+                   '<div class="handle handle-ml" data-handle="ml"></div>' +
+                   '<div class="handle handle-mr" data-handle="mr"></div>' +
+                   '<div class="handle handle-bl" data-handle="bl"></div>' +
+                   '<div class="handle handle-bc" data-handle="bc"></div>' +
+                   '<div class="handle handle-br" data-handle="br"></div>';
+        }
+
+        function selecionarVideo(id) {
+            document.querySelectorAll('.video-box').forEach(function(b) { b.classList.remove('selected'); });
+            var box = document.getElementById(id);
+            if (box) box.classList.add('selected');
+            selecionado = id;
+            var v = videos.find(function(v) { return v.id === id; });
+            if (v) {
+                document.getElementById('video-url').value = v.url;
+                document.getElementById('video-tipo').value = v.tipo;
+                document.getElementById('pos-x').value = Math.round(v.x);
+                document.getElementById('pos-y').value = Math.round(v.y);
+                document.getElementById('pos-w').value = Math.round(v.w);
+                document.getElementById('pos-h').value = Math.round(v.h);
+            }
+        }
+
+        function iniciarArraste(e, id) {
+            if (e.target.classList.contains('handle')) { iniciarRedimensionamento(e, id); return; }
+            selecionarVideo(id);
+            arrastando = true;
+            var box = document.getElementById(id);
+            var rect = document.getElementById('pagina').getBoundingClientRect();
+            offsetX = e.clientX - rect.left - box.offsetLeft;
+            offsetY = e.clientY - rect.top - box.offsetTop;
+            e.preventDefault();
+        }
+
+        function iniciarArrasteToque(e, id) {
+            if (e.target.classList.contains('handle')) return;
+            var touch = e.touches[0];
+            selecionarVideo(id);
+            arrastando = true;
+            var box = document.getElementById(id);
+            var rect = document.getElementById('pagina').getBoundingClientRect();
+            offsetX = touch.clientX - rect.left - box.offsetLeft;
+            offsetY = touch.clientY - rect.top - box.offsetTop;
+            e.preventDefault();
+        }
+
+        function iniciarRedimensionamento(e, id) {
+            selecionarVideo(id);
+            redimensionando = true;
+            handleAtivo = e.target.getAttribute('data-handle');
+            var box = document.getElementById(id);
+            startW = box.offsetWidth;
+            startH = box.offsetHeight;
+            startX = box.offsetLeft;
+            startY = box.offsetTop;
+            startMX = e.clientX;
+            startMY = e.clientY;
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        document.addEventListener('mousemove', function(e) {
+            var paginaRect = document.getElementById('pagina').getBoundingClientRect();
+
+            if (arrastando && selecionado) {
+                var box = document.getElementById(selecionado);
+                var novoX = e.clientX - paginaRect.left - offsetX;
+                var novoY = e.clientY - paginaRect.top - offsetY;
+                novoX = Math.max(0, Math.min(500 - box.offsetWidth, novoX));
+                novoY = Math.max(0, Math.min(707 - box.offsetHeight, novoY));
+                box.style.left = novoX + 'px';
+                box.style.top = novoY + 'px';
+                atualizarDados(selecionado);
+            }
+            if (redimensionando && selecionado) {
+                var box = document.getElementById(selecionado);
+                var dx = e.clientX - startMX;
+                var dy = e.clientY - startMY;
+                var prop = document.getElementById('proporcao').value;
+                var ratio = startW / startH;
+                var novoW = startW, novoH = startH, novoX = startX, novoY = startY;
+
+                if (handleAtivo === 'br' || handleAtivo === 'mr' || handleAtivo === 'tr') novoW = Math.max(80, startW + dx);
+                if (handleAtivo === 'bl' || handleAtivo === 'ml' || handleAtivo === 'tl') { novoW = Math.max(80, startW - dx); novoX = startX + dx; }
+                if (handleAtivo === 'br' || handleAtivo === 'bc' || handleAtivo === 'bl') novoH = Math.max(50, startH + dy);
+                if (handleAtivo === 'tr' || handleAtivo === 'tc' || handleAtivo === 'tl') { novoH = Math.max(50, startH - dy); novoY = startY + dy; }
+
+                if (prop !== 'livre' && (handleAtivo === 'tl' || handleAtivo === 'tr' || handleAtivo === 'bl' || handleAtivo === 'br')) {
+                    novoH = novoW / ratio;
+                }
+
+                box.style.width = novoW + 'px';
+                box.style.height = novoH + 'px';
+                box.style.left = novoX + 'px';
+                box.style.top = novoY + 'px';
+                atualizarDados(selecionado);
+            }
+        });
+
+        document.addEventListener('mouseup', function() { arrastando = false; redimensionando = false; atualizarCodigo(); });
+
+        document.addEventListener('touchmove', function(e) {
+            if (arrastando && selecionado) {
+                var touch = e.touches[0];
+                var box = document.getElementById(selecionado);
+                var rect = document.getElementById('pagina').getBoundingClientRect();
+                var novoX = touch.clientX - rect.left - offsetX;
+                var novoY = touch.clientY - rect.top - offsetY;
+                box.style.left = Math.max(0, novoX) + 'px';
+                box.style.top = Math.max(0, novoY) + 'px';
+                atualizarDados(selecionado);
+            }
+        });
+        document.addEventListener('touchend', function() { arrastando = false; redimensionando = false; atualizarCodigo(); });
+
+        function atualizarDados(id) {
+            var box = document.getElementById(id);
+            var v = videos.find(function(v) { return v.id === id; });
+            if (v && box) {
+                v.x = box.offsetLeft; v.y = box.offsetTop; v.w = box.offsetWidth; v.h = box.offsetHeight;
+                document.getElementById('pos-x').value = Math.round(v.x);
+                document.getElementById('pos-y').value = Math.round(v.y);
+                document.getElementById('pos-w').value = Math.round(v.w);
+                document.getElementById('pos-h').value = Math.round(v.h);
+            }
+        }
+
+        function atualizarPosManual() {
+            if (!selecionado) return;
+            var box = document.getElementById(selecionado);
+            var v = videos.find(function(v) { return v.id === selecionado; });
+            v.x = parseInt(document.getElementById('pos-x').value);
+            v.y = parseInt(document.getElementById('pos-y').value);
+            v.w = parseInt(document.getElementById('pos-w').value);
+            v.h = parseInt(document.getElementById('pos-h').value);
+            box.style.left = v.x + 'px';
+            box.style.top = v.y + 'px';
+            box.style.width = v.w + 'px';
+            box.style.height = v.h + 'px';
+            atualizarCodigo();
+        }
+
+        function atualizarUrl() { if (!selecionado) return; var v = videos.find(function(v) { return v.id === selecionado; }); v.url = document.getElementById('video-url').value; atualizarCodigo(); }
+        function atualizarTipo() { if (!selecionado) return; var v = videos.find(function(v) { return v.id === selecionado; }); v.tipo = document.getElementById('video-tipo').value; atualizarCodigo(); }
+
+        function removerSelecionado() {
+            if (!selecionado) return;
+            var box = document.getElementById(selecionado);
+            if (box) box.remove();
+            videos = videos.filter(function(v) { return v.id !== selecionado; });
+            selecionado = null;
+            atualizarCodigo();
+        }
+
+        function trocarPagina(num) {
+            paginaAtual = parseInt(num);
+            document.getElementById('bg-img').src = 'jpg/P' + String(num).padStart(4, '0') + '.jpg';
+        }
+
+        function atualizarCodigo() {
+            var output = document.getElementById('output-code');
+            if (videos.length === 0) { output.innerText = 'Adicione um vídeo...'; return; }
+            var json = videos.map(function(v) {
+                return { pagina: v.pagina, tipo: v.tipo, url: v.url, x: Math.round(v.x), y: Math.round(v.y), w: Math.round(v.w), h: Math.round(v.h) };
+            });
+            output.innerText = JSON.stringify(json, null, 2);
+        }
+
+        function exportar() {
+            var json = videos.map(function(v) {
+                return { pagina: v.pagina, tipo: v.tipo, url: v.url, x: Math.round(v.x), y: Math.round(v.y), w: Math.round(v.w), h: Math.round(v.h) };
+            });
+            var blob = new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' });
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'videos-paginas.json';
+            a.click();
+            alert('✅ Arquivo videos-paginas.json exportado!');
+        }
+
+        function copiarCodigo() {
+            var code = document.getElementById('output-code').innerText;
+            navigator.clipboard.writeText(code);
+            alert('✅ Código copiado!');
+        }
+    </script>
+</body>
+</html>
+
