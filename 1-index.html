@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR Magazine + IA do Bem</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { width: 100%; height: 100%; overflow: hidden; background: #0c0f17; font-family: 'Segoe UI', Arial, sans-serif; }
+        .app { display: flex; flex-direction: column; height: 100%; }
+        .flipbook-container { flex: 1; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, #1a1f2e, #05070b); overflow: hidden; position: relative; }
+        .flipbook-container::after { content: ''; position: absolute; bottom: 8%; left: 20%; right: 20%; height: 30px; background: radial-gradient(ellipse, rgba(0,0,0,0.5), transparent 70%); z-index: 0; }
+        #flipbook { z-index: 1; }
+        .page-wrapper { width: 100%; height: 100%; background: linear-gradient(135deg, #fefef8, #f8f4ec); }
+        .page-wrapper img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .page-wrapper iframe { width: 100%; height: 100%; border: none; display: block; }
+        .bottom-bar { height: 42px; background: #070b12; border-top: 1px solid rgba(0,95,184,0.2); display: flex; align-items: center; justify-content: center; gap: 12px; flex-shrink: 0; }
+        .btn-nav { background: #005fb8; color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 11px; font-weight: bold; }
+        .btn-nav:hover { background: #106ebe; }
+        #pag-info { font-size: 11px; color: #9ca3af; }
+        .moldura { position: absolute; top: 0; left: 0; right: 0; bottom: 0; border: 3px solid rgba(0,95,184,0.3); border-radius: 8px; pointer-events: none; z-index: 9000; box-shadow: inset 0 0 60px rgba(0,0,0,0.3); }
+        .stf__parent canvas { position: absolute; top: 0; left: 0; z-index: 50; pointer-events: none; }
+        .loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #9ca3af; font-size: 14px; z-index: 100; }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="moldura"></div>
+    <div class="flipbook-container">
+        <div id="flipbook"></div>
+        <div class="loading" id="loading">Carregando revista...</div>
+    </div>
+    <div class="bottom-bar">
+        <button class="btn-nav" onclick="flipBook && flipBook.flipPrev()">&#9664; Anterior</button>
+        <span id="pag-info">1 / 60</span>
+        <button class="btn-nav" onclick="flipBook && flipBook.flipNext()">Proxima &#9654;</button>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/page-flip/1.4.6/page-flip.browser.min.js"></script>
+
+<script>
+    var totalPag = 60;
+    var flipBook;
+    var manifesto = {};
+    var somAudio;
+    var baseURL = './'; // Caminho base relativo
+
+    // Inicializar áudio com tratamento de erro
+    function iniciarAudio() {
+        try {
+            somAudio = new Audio(baseURL + 'virada.mp3');
+            somAudio.volume = 0.4;
+        } catch(e) {
+            console.warn('Áudio não disponível:', e);
+            somAudio = null;
+        }
+    }
+
+    function caminho(num) {
+        if(manifesto[num]) return manifesto[num].src;
+        return baseURL + 'jpg/P' + String(num).padStart(4, '0') + '.jpg';
+    }
+
+    function tipo(num) { 
+        return manifesto[num] ? manifesto[num].tipo : 'jpg'; 
+    }
+
+    function somVirar() { 
+        if(somAudio) {
+            somAudio.currentTime = 0; 
+            somAudio.play().catch(function(){}); 
+        }
+    }
+
+    function init() {
+        iniciarAudio();
+        
+        fetch(baseURL + 'manifesto.json')
+            .then(function(r){ 
+                if(!r.ok) throw new Error('Manifesto não encontrado');
+                return r.json(); 
+            })
+            .then(function(d){
+                if(d.totalPaginas) totalPag = d.totalPaginas;
+                if(d.paginas) d.paginas.forEach(function(p){ manifesto[p.num] = p; });
+                criarFlipbook();
+            })
+            .catch(function(e){ 
+                console.warn('Manifesto não carregado, usando padrão:', e);
+                criarFlipbook(); 
+            });
+    }
+
+    function criarFlipbook() {
+        var container = document.getElementById('flipbook');
+        var loading = document.getElementById('loading');
+        
+        if(!container) {
+            console.error('Container flipbook não encontrado');
+            return;
+        }
+
+        var containerPai = document.querySelector('.flipbook-container');
+        var alturaDisp = containerPai.clientHeight - 20;
+        var larguraPag = Math.round(alturaDisp * 0.707);
+        var larguraLivro = larguraPag * 2;
+        
+        if(larguraLivro > containerPai.clientWidth - 40) {
+            larguraLivro = containerPai.clientWidth - 40;
+            larguraPag = Math.round(larguraLivro / 2);
+            alturaDisp = Math.round(larguraPag / 0.707);
+        }
+
+        try {
+            flipBook = new St.PageFlip(container, {
+                width: larguraPag,
+                height: alturaDisp,
+                size: 'fixed',
+                showCover: true,
+                maxShadowOpacity: 1.0,
+                mobileScrollSupport: true,
+                drawShadow: true,
+                flippingTime: 800,
+                useMouseEvents: true,
+                swipeDistance: 40,
+                showPageCorners: true,
+                disableFlipByClick: false,
+                autoSize: false,
+                usePortrait: false
+            });
+
+            var pages = [];
+            for(var i = 1; i <= totalPag; i++) {
+                var div = document.createElement('div');
+                div.className = 'page-wrapper';
+                var t = tipo(i);
+                var caminhoArquivo = caminho(i);
+                
+                if(t === 'html') { 
+                    div.innerHTML = '<iframe src="' + caminhoArquivo + '" sandbox="allow-same-origin"></iframe>'; 
+                }
+                else { 
+                    div.innerHTML = '<img src="' + caminhoArquivo + '" alt="Pagina ' + i + '" loading="lazy">'; 
+                }
+                pages.push(div);
+            }
+            
+            flipBook.loadFromHTML(pages);
+
+            flipBook.on('flip', function(e) {
+                somVirar();
+                document.getElementById('pag-info').innerText = (e.data + 1) + ' / ' + totalPag;
+            });
+
+            // Remover mensagem de carregamento
+            if(loading) loading.style.display = 'none';
+
+        } catch(e) {
+            console.error('Erro ao criar flipbook:', e);
+            if(loading) loading.innerText = 'Erro ao carregar revista. Verifique os arquivos.';
+        }
+
+        document.addEventListener('keydown', function(e){
+            if(flipBook) {
+                if(e.key === 'ArrowRight') flipBook.flipNext();
+                if(e.key === 'ArrowLeft') flipBook.flipPrev();
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
+

@@ -1,0 +1,11 @@
+name = "hr-magazine-worker"
+main = "src/index.ts"
+compatibility_date = "2026-08-13"
+
+[site]
+bucket = "./public"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "266080cf5877496db58acc4adb648a29"
+preview_id = "266080cf5877496db58acc4adb648a29"
