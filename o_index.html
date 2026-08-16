@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="HR Magazine - IA do Bem | Saneamento, Medicina Popular, Vacinas, Cozinha Solidária, Bem-estar">
+    <title>HR Magazine — Edição 46 | Diversidades</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body, html {
+            width: 100%;
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0e27;
+            color: #ffffff;
+            overflow: hidden;
+        }
+        
+        /* ─── CONTAINER PRINCIPAL (90%+ da tela) ─── */
+        #main-container {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            background: #111827;
+        }
+        
+        /* ─── FLIPBOOK SECTION ─── */
+        #flipbook-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #111827;
+            position: relative;
+            height: 100%;
+        }
+
+        /* ─── BARRA SUPERIOR LIMPA (Só Compartilhar e Marca) ─── */
+        .revista-header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0f1419;
+            padding: 8px 16px;
+            border-bottom: 1px solid #2d3748;
+            height: 50px;
+            z-index: 100;
+        }
+
+        .revista-brand {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #00d4ff;
+            letter-spacing: 0.5px;
+        }
+
+        .revista-actions {
+            display: flex;
+            gap: 8px;
+            position: relative;
+        }
+
+        .action-button {
+            background: #1e293b;
+            color: #ffffff;
+            border: 1px solid #2d3748;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .action-button:hover {
+            background: #2563eb;
+            border-color: #2563eb;
+        }
+
+        /* Menu Flutuante de Compartilhamento */
+        #share-modal {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 40px;
+            background: #1a1f3a;
+            border: 1px solid #2d3748;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            z-index: 1000;
+            width: 180px;
+        }
+
+        #share-modal p {
+            color: #a0aec0;
+            font-size: 11px;
+            margin-bottom: 6px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .share-option {
+            display: block;
+            width: 100%;
+            padding: 7px 10px;
+            margin-bottom: 4px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: left;
+            color: #ffffff;
+        }
+
+        .share-whatsapp { background: #25d366; }
+        .share-facebook { background: #1877f2; }
+        .share-twitter  { background: #1da1f2; }
+        
+        #flipbook-container {
+            flex: 1;
+            width: 100%;
+            height: calc(100% - 50px);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        iframe#flipbook-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #111827;
+        }
+        
+        /* ─── IA WILL SIDEBAR (Compacta e Integrada) ─── */
+        #ia-will-section {
+            width: 320px;
+            background: linear-gradient(180deg, #1a1f3a 0%, #0f1419 100%);
+            border-left: 1px solid #2d3748;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .ia-header {
+            padding: 15px;
+            border-bottom: 1px solid #2d3748;
+            text-align: center;
+        }
+        
+        .ia-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #00d4ff, #0099ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .ia-subtitle {
+            font-size: 0.75rem;
+            color: #718096;
+        }
+        
+        .ia-chat {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .message {
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            line-height: 1.3;
+        }
+        
+        .message.user {
+            background: #2563eb;
+            margin-left: 15px;
+            text-align: right;
+        }
+        
+        .message.will {
+            background: #1e293b;
+            margin-right: 15px;
+            border-left: 3px solid #00d4ff;
+        }
+        
+        .ia-input-area {
+            padding: 12px;
+            border-top: 1px solid #2d3748;
+            display: flex;
+            gap: 8px;
+        }
+        
+        #ia-input {
+            flex: 1;
+            background: #0f1419;
+            border: 1px solid #2d3748;
+            color: #ffffff;
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+        
+        #ia-send {
+            background: linear-gradient(135deg, #00d4ff, #0099ff);
+            color: #0a0e27;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        /* ─── RESPONSIVO (Celular / Tablet) ─── */
+        @media (max-width: 1024px) {
+            #main-container {
+                flex-direction: column;
+            }
+            
+            #flipbook-section {
+                height: 75vh; /* Ocupa a grande maioria da tela do dispositivo móvel */
+            }
+            
+            #ia-will-section {
+                width: 100%;
+                height: 25vh; /* Painel do Will enxuto na parte inferior */
+                border-left: none;
+                border-top: 1px solid #2d3748;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CONTAINER PRINCIPAL -->
+    <div id="main-container">
+        
+        <!-- FLIPBOOK SECTION -->
+        <div id="flipbook-section">
+            
+            <!-- BARRA SUPERIOR LIMPA -->
+            <div class="revista-header-top">
+                <div class="revista-brand">HR MAGAZINE — DIVERSIDADES</div>
+                <div class="revista-actions">
+                    <button class="action-button" onclick="alternarMenuCompartilhar()">📤 Compartilhar</button>
+                    
+                    <!-- MENU FLUTUANTE DE COMPARTILHAMENTO -->
+                    <div id="share-modal">
+                        <p>Enviar Edição:</p>
+                        <button class="share-option share-whatsapp" onclick="compartilharRede('whatsapp')">💬 WhatsApp</button>
+                        <button class="share-option share-facebook" onclick="compartilharRede('facebook')">📘 Facebook</button>
+                        <button class="share-option share-twitter"  onclick="compartilharRede('twitter')">🐦 Twitter / X</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="flipbook-container">
+                <iframe id="flipbook-iframe" src="leitor_universal_3d.html"></iframe>
+            </div>
+        </div>
+
+        <!-- IA WILL SIDEBAR -->
+        <div id="ia-will-section">
+            <div class="ia-header">
+                <div class="ia-title">Will 🤖</div>
+                <div class="ia-subtitle">Sua IA companheira</div>
+            </div>
+            <div class="ia-chat" id="ia-chat">
+                <div class="message will">
+                    Olá! Sou o Will, seu companheiro de leitura. Como posso ajudar com os conteúdos da edição de hoje? 💚
+                </div>
+            </div>
+            <div class="ia-input-area">
+                <input type="text" id="ia-input" placeholder="Pergunte ao Will...">
+                <button id="ia-send" onclick="sendMessage()">Enviar</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const CONFIG = {
+            serverUrl: 'http://localhost:8000',
+            iaEndpoint: '/api/ia/ask',
+            sessionId: 'sess_' + Date.now(),
+            userId: localStorage.getItem('userId') || ('user_' + Math.random().toString(36).substr(2, 9))
+        };
+        
+        if(!localStorage.getItem('userId')) localStorage.setItem('userId', CONFIG.userId);
+
+        function alternarMenuCompartilhar() {
+            const modal = document.getElementById('share-modal');
+            modal.style.display = modal.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function compartilharRede(rede) {
+            const urlRevista = encodeURIComponent(window.location.href);
+            const textoMensagem = encodeURIComponent("🤖📖 Acabei de ler a nova Edição da HR Magazine! Venha conferir os conteúdos e conversar com o assistente Will: ");
+            
+            let link = "";
+            if (rede === 'whatsapp') {
+                link = `https://api.whatsapp.com/send?text=${textoMensagem}%20${urlRevista}`;
+            } else if (rede === 'facebook') {
+                link = `https://www.facebook.com/sharer/sharer.php?u=${urlRevista}`;
+            } else if (rede === 'twitter') {
+                link = `https://twitter.com/intent/tweet?text=${textoMensagem}&url=${urlRevista}`;
+            }
+
+            if (link) window.open(link, '_blank', 'width=600,height=400');
+            document.getElementById('share-modal').style.display = 'none';
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('ia-input');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            addMessage(message, 'user');
+            input.value = '';
+            
+            try {
+                const response = await fetch(CONFIG.serverUrl + CONFIG.iaEndpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: message, session_id: CONFIG.sessionId, user_id: CONFIG.userId })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    addMessage(data.answer, 'will');
+                } else {
+                    addMessage('Desculpe, tente novamente em instantes.', 'will');
+                }
+            } catch (error) {
+                addMessage('Erro de conexão com o Will.', 'will');
+            }
+        }
+        
+        function addMessage(text, sender) {
+            const chat = document.getElementById('ia-chat');
+            const div = document.createElement('div');
+            div.className = 'message ' + sender;
+            div.textContent = text;
+            chat.appendChild(div);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        document.getElementById('ia-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        window.addEventListener('click', function(e) {
+            if (!e.target.closest('.revista-actions')) {
+                document.getElementById('share-modal').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
